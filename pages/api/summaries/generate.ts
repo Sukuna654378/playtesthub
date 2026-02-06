@@ -9,20 +9,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const { session_id } = req.body;
 
-    if (!session_id) {
-        return res.status(400).json({ error: 'session_id is required' });
-    }
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) return res.status(401).json({ error: 'Unauthorized' });
+
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) return res.status(401).json({ error: 'Unauthorized' });
 
     try {
-        // Verify session exists
+        // Verify session and project ownership
         const { data: session, error: sessionError } = await supabaseAdmin
             .from('sessions')
-            .select('*')
+            .select('*, projects!inner(owner_id)')
             .eq('id', session_id)
             .single();
 
-        if (sessionError || !session) {
-            return res.status(404).json({ error: 'Session not found' });
+        if (sessionError || !session || (session.projects as any).owner_id !== user.id) {
+            return res.status(404).json({ error: 'Session not found or unauthorized' });
         }
 
         // Fetch all feedback for this session

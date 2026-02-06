@@ -96,13 +96,14 @@ export default function AuthSignIn() {
             padding: '16px', 
             background: 'rgba(245, 158, 11, 0.1)', 
             borderLeft: '4px solid #f59e0b', 
-            borderRadius: '8px', 
+            borderRadius: '12px', 
             color: '#b45309', 
             marginBottom: '20px',
-            fontSize: '0.9rem'
+            fontSize: '0.9rem',
+            backdropFilter: 'blur(10px)'
           }}>
             <p style={{ margin: '0 0 8px 0', fontWeight: 'bold' }}>Verification Required</p>
-            <p style={{ margin: '0 0 12px 0' }}>Please verify your email to continue. If you don't see the email, check your spam or ensure SMTP is configured in Supabase.</p>
+            <p style={{ margin: '0 0 12px 0' }}>Please verify your email to continue. Check your spam folder if you don't see it.</p>
             <button 
               type="button" 
               onClick={handleResend}
@@ -110,12 +111,15 @@ export default function AuthSignIn() {
                 background: '#f59e0b',
                 color: 'white',
                 border: 'none',
-                padding: '6px 12px',
-                borderRadius: '6px',
-                fontSize: '0.8rem',
+                padding: '8px 16px',
+                borderRadius: '8px',
+                fontSize: '0.85rem',
                 fontWeight: '600',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
               }}
+              onMouseOver={(e) => e.currentTarget.style.filter = 'brightness(1.1)'}
+              onMouseOut={(e) => e.currentTarget.style.filter = 'brightness(1)'}
             >
               Resend Link
             </button>

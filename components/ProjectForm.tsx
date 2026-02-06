@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { supabase } from '@/lib/supabaseClient';
 
 interface ProjectFormProps {
     onSuccess?: () => void;
@@ -20,11 +21,14 @@ export default function ProjectForm({ onSuccess, ownerId }: ProjectFormProps) {
         setError('');
 
         try {
+            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/projects', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session?.access_token}`
+                },
                 body: JSON.stringify({
-                    owner_id: ownerId,
                     title,
                     description,
                     public: isPublic,

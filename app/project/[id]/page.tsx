@@ -7,6 +7,7 @@ import Layout from '@/components/Layout';
 import SessionForm from '@/components/SessionForm';
 import BuildForm from '@/components/BuildForm';
 import { useUser } from '@/lib/hooks/useUser';
+import { supabase } from '@/lib/supabaseClient';
 
 interface Project {
     id: string;
@@ -66,7 +67,12 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     const fetchProject = async () => {
         if (!id) return;
         try {
-            const response = await fetch(`/api/projects/${id}`);
+            const { data: { session } } = await supabase.auth.getSession();
+            const response = await fetch(`/api/projects/${id}`, {
+                headers: {
+                    'Authorization': `Bearer ${session?.access_token}`
+                }
+            });
             if (response.ok) {
                 const data = await response.json();
                 setProject(data.project);
@@ -86,7 +92,12 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
     const fetchBuilds = async () => {
         try {
-            const response = await fetch(`/api/builds?project_id=${id}`);
+            const { data: { session } } = await supabase.auth.getSession();
+            const response = await fetch(`/api/builds?project_id=${id}`, {
+                headers: {
+                    'Authorization': `Bearer ${session?.access_token}`
+                }
+            });
             if (response.ok) {
                 const data = await response.json();
                 setBuilds(data.builds || []);
@@ -107,7 +118,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         if (!confirm('Are you sure you want to delete this session and its summaries?')) return;
         
         try {
-            const response = await fetch(`/api/sessions/${sessionId}`, { method: 'DELETE' });
+            const { data: { session } } = await supabase.auth.getSession();
+            const response = await fetch(`/api/sessions/${sessionId}`, { 
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${session?.access_token}`
+                }
+            });
             if (response.ok) {
                 setSessions(sessions.filter((s: Session) => s.id !== sessionId));
                 setSummaries(summaries.filter((s: Summary) => s.session_id !== sessionId));
@@ -125,7 +142,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         if (!confirm('Are you sure you want to delete this build? Sessions linked to this build will also be deleted.')) return;
         
         try {
-            const response = await fetch(`/api/builds?id=${buildId}`, { method: 'DELETE' });
+            const { data: { session } } = await supabase.auth.getSession();
+            const response = await fetch(`/api/builds?id=${buildId}`, { 
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${session?.access_token}`
+                }
+            });
             if (response.ok) {
                 setBuilds(builds.filter((b: Build) => b.id !== buildId));
                 // Refresh project to update sessions since CASCADE might have deleted some
@@ -143,7 +166,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         if (!confirm('Are you sure you want to delete this WHOLE project and ALL its data? This cannot be undone.')) return;
         
         try {
-            const response = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
+            const { data: { session } } = await supabase.auth.getSession();
+            const response = await fetch(`/api/projects/${id}`, { 
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${session?.access_token}`
+                }
+            });
             if (response.ok) {
                 router.push('/dashboard');
             } else {
@@ -158,9 +187,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     const generateAIReport = async (sessionId: string) => {
         setGeneratingSummary(true);
         try {
+            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/summaries/generate', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session?.access_token}`
+                },
                 body: JSON.stringify({ session_id: sessionId }),
             });
             if (response.ok) {

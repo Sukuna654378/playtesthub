@@ -2,11 +2,21 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) return res.status(401).json({ error: 'Unauthorized' });
+
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) return res.status(401).json({ error: 'Unauthorized' });
+
     if (req.method === 'GET') {
         const { project_id } = req.query;
-        if (!project_id) return res.status(400).json({ error: 'project_id is required' });
+        if (!project_id || typeof project_id !== 'string') return res.status(400).json({ error: 'project_id is required' });
 
         try {
+            // Verify project ownership
+            const { data: project } = await supabaseAdmin.from('projects').select('id').eq('id', project_id).eq('owner_id', user.id).single();
+            if (!project) return res.status(403).json({ error: 'Forbidden' });
+
             const { data, error } = await supabaseAdmin
                 .from('builds')
                 .select('*')
@@ -23,6 +33,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!project_id || !version) return res.status(400).json({ error: 'project_id and version are required' });
 
         try {
+            // Verify project ownership
+            const { data: project } = await supabaseAdmin.from('projects').select('id').eq('id', project_id).eq('owner_id', user.id).single();
+            if (!project) return res.status(403).json({ error: 'Forbidden' });
+
             const { data, error } = await supabaseAdmin
                 .from('builds')
                 .insert({ project_id, version, download_url, notes })
@@ -36,9 +50,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         }
     } else if (req.method === 'DELETE') {
         const { id } = req.query;
-        if (!id) return res.status(400).json({ error: 'id is required' });
+        if (!id || typeof id !== 'string') return res.status(400).json({ error: 'id is required' });
 
         try {
+            // Verify ownership through join
+            const { data: build } = await supabaseAdmin
+                .from('builds')
+                .select('id, projects!inner(owner_id)')
+                .eq('id', id)
+                .single();
+
+            if (!build || (build.projects as any).owner_id !== user.id) {
+                return res.status(403).json({ error: 'Forbidden' });
+            }
+
             const { error } = await supabaseAdmin
                 .from('builds')
                 .delete()

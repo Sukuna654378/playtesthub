@@ -8,29 +8,41 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: 'Invalid project ID' });
     }
 
+    // Auth check
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) {
+        return res.status(401).json({ error: 'Unauthorized: No token provided' });
+    }
+
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) {
+        return res.status(401).json({ error: 'Unauthorized: Invalid token' });
+    }
+
     if (req.method === 'GET') {
-        return handleGetProject(id, req, res);
+        return handleGetProject(id, user.id, req, res);
     } else if (req.method === 'PUT') {
-        return handleUpdateProject(id, req, res);
+        return handleUpdateProject(id, user.id, req, res);
     } else if (req.method === 'DELETE') {
-        return handleDeleteProject(id, req, res);
+        return handleDeleteProject(id, user.id, req, res);
     } else {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 }
 
-// GET /api/projects/[id] - Get single project with related sessions and summaries
-async function handleGetProject(id: string, req: NextApiRequest, res: NextApiResponse) {
+// GET /api/projects/[id] - Get project if owned by user
+async function handleGetProject(id: string, userId: string, req: NextApiRequest, res: NextApiResponse) {
     try {
         const { data: project, error: projectError } = await supabaseAdmin
             .from('projects')
             .select('*')
             .eq('id', id)
+            .eq('owner_id', userId)
             .single();
 
         if (projectError) {
             if (projectError.code === 'PGRST116') {
-                return res.status(404).json({ error: 'Project not found' });
+                return res.status(404).json({ error: 'Project not found or unauthorized' });
             }
             console.error('Error fetching project:', projectError);
             return res.status(500).json({ error: projectError.message });
@@ -47,7 +59,7 @@ async function handleGetProject(id: string, req: NextApiRequest, res: NextApiRes
             console.error('Error fetching sessions:', sessionsError);
         }
 
-        // Fetch summaries for all sessions in this project
+        // Fetch summaries for sessions
         const sessionIds = sessions?.map(s => s.id) || [];
         let summaries: any[] = [];
         
@@ -76,11 +88,10 @@ async function handleGetProject(id: string, req: NextApiRequest, res: NextApiRes
     }
 }
 
-// PUT /api/projects/[id] - Update project
-async function handleUpdateProject(id: string, req: NextApiRequest, res: NextApiResponse) {
+// PUT /api/projects/[id] - Update project if owned
+async function handleUpdateProject(id: string, userId: string, req: NextApiRequest, res: NextApiResponse) {
     const { title, description, public: isPublic } = req.body;
 
-    // Build update object with only provided fields
     const updates: any = {};
     if (title !== undefined) updates.title = title;
     if (description !== undefined) updates.description = description;
@@ -95,12 +106,13 @@ async function handleUpdateProject(id: string, req: NextApiRequest, res: NextApi
             .from('projects')
             .update(updates)
             .eq('id', id)
+            .eq('owner_id', userId)
             .select()
             .single();
 
         if (error) {
             if (error.code === 'PGRST116') {
-                return res.status(404).json({ error: 'Project not found' });
+                return res.status(404).json({ error: 'Project not found or unauthorized' });
             }
             console.error('Error updating project:', error);
             return res.status(500).json({ error: error.message });
@@ -113,13 +125,14 @@ async function handleUpdateProject(id: string, req: NextApiRequest, res: NextApi
     }
 }
 
-// DELETE /api/projects/[id] - Delete project
-async function handleDeleteProject(id: string, req: NextApiRequest, res: NextApiResponse) {
+// DELETE /api/projects/[id] - Delete project if owned
+async function handleDeleteProject(id: string, userId: string, req: NextApiRequest, res: NextApiResponse) {
     try {
         const { error } = await supabaseAdmin
             .from('projects')
             .delete()
-            .eq('id', id);
+            .eq('id', id)
+            .eq('owner_id', userId);
 
         if (error) {
             console.error('Error deleting project:', error);

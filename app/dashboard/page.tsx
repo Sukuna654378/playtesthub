@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import ProjectForm from '@/components/ProjectForm';
 import { useUser } from '@/lib/hooks/useUser';
+import { supabase } from '@/lib/supabaseClient';
 
 interface Project {
     id: string;
@@ -36,7 +37,12 @@ export default function DashboardPage() {
 
     const fetchProjects = async () => {
         try {
-            const response = await fetch('/api/projects');
+            const { data: { session } } = await supabase.auth.getSession();
+            const response = await fetch('/api/projects', {
+                headers: {
+                    'Authorization': `Bearer ${session?.access_token}`
+                }
+            });
             if (response.ok) {
                 const data = await response.json();
                 setProjects(data.projects || []);
@@ -55,7 +61,13 @@ export default function DashboardPage() {
         if (!confirm('Are you sure you want to delete this project?')) return;
         
         try {
-            const response = await fetch(`/api/projects/${projectId}`, { method: 'DELETE' });
+            const { data: { session } } = await supabase.auth.getSession();
+            const response = await fetch(`/api/projects/${projectId}`, { 
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${session?.access_token}`
+                }
+            });
             if (response.ok) {
                 setProjects(projects.filter(p => p.id !== projectId));
             } else {

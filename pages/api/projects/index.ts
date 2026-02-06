@@ -2,21 +2,34 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    // Standard Auth Header Extraction
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) {
+        return res.status(401).json({ error: 'Unauthorized: No token provided' });
+    }
+
+    // Verify User via Supabase Admin (Server-side)
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) {
+        return res.status(401).json({ error: 'Unauthorized: Invalid token' });
+    }
+
     if (req.method === 'GET') {
-        return handleGetProjects(req, res);
+        return handleGetProjects(user.id, req, res);
     } else if (req.method === 'POST') {
-        return handleCreateProject(req, res);
+        return handleCreateProject(user.id, req, res);
     } else {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 }
 
-// GET /api/projects - List all projects
-async function handleGetProjects(req: NextApiRequest, res: NextApiResponse) {
+// GET /api/projects - List projects OWNED by user
+async function handleGetProjects(userId: string, req: NextApiRequest, res: NextApiResponse) {
     try {
         const { data, error } = await supabaseAdmin
             .from('projects')
             .select('*')
+            .eq('owner_id', userId)
             .order('created_at', { ascending: false });
 
         if (error) {
@@ -31,20 +44,19 @@ async function handleGetProjects(req: NextApiRequest, res: NextApiResponse) {
     }
 }
 
-// POST /api/projects - Create new project
-async function handleCreateProject(req: NextApiRequest, res: NextApiResponse) {
-    const { owner_id, title, description, public: isPublic } = req.body;
+// POST /api/projects - Create new project for current user
+async function handleCreateProject(userId: string, req: NextApiRequest, res: NextApiResponse) {
+    const { title, description, public: isPublic } = req.body;
 
-    // Validate required fields
-    if (!owner_id || !title) {
-        return res.status(400).json({ error: 'owner_id and title are required' });
+    if (!title) {
+        return res.status(400).json({ error: 'Title is required' });
     }
 
     try {
         const { data, error } = await supabaseAdmin
             .from('projects')
             .insert({
-                owner_id,
+                owner_id: userId,
                 title,
                 description: description || null,
                 public: isPublic ?? false,

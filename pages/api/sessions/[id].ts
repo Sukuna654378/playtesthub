@@ -8,11 +8,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: 'Invalid session ID' });
     }
 
+    const token = req.headers.authorization?.replace('Bearer ', '');
+    if (!token) return res.status(401).json({ error: 'Unauthorized' });
+
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) return res.status(401).json({ error: 'Unauthorized' });
+
     if (req.method === 'DELETE') {
         try {
-            console.log(`[API] Attempting to delete session: ${id}`);
-            
-            // Delete session - related summaries will be deleted by DB CASCADE
+            // Verify ownership via join
+            const { data: session } = await supabaseAdmin
+                .from('sessions')
+                .select('id, projects!inner(owner_id)')
+                .eq('id', id)
+                .single();
+
+            if (!session || (session.projects as any).owner_id !== user.id) {
+                return res.status(403).json({ error: 'Forbidden' });
+            }
+
             const { error, count } = await supabaseAdmin
                 .from('sessions')
                 .delete({ count: 'exact' })
@@ -20,24 +34,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
             if (error) {
                 console.error('[API] Supabase error deleting session:', error);
-                return res.status(500).json({ 
-                    error: error.message,
-                    details: error.details,
-                    hint: error.hint
-                });
+                return res.status(500).json({ error: error.message });
             }
 
-            console.log(`[API] Successfully deleted session: ${id}. Rows affected: ${count}`);
-            return res.status(200).json({ 
-                message: 'Session deleted successfully',
-                deletedCount: count 
-            });
+            return res.status(200).json({ message: 'Session deleted successfully', deletedCount: count });
         } catch (err: any) {
-            console.error('[API] Unexpected error during session deletion:', err);
-            return res.status(500).json({ 
-                error: 'Internal server error',
-                message: err.message
-            });
+            return res.status(500).json({ error: 'Internal server error', message: err.message });
         }
     } else {
         return res.status(405).json({ error: 'Method not allowed' });
