@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
@@ -42,7 +42,8 @@ interface Summary {
     created_at: string;
 }
 
-export default function ProjectDetailPage({ params }: { params: { id: string } }) {
+export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = use(params);
     const { user, loading: userLoading } = useUser();
     const router = useRouter();
     const [project, setProject] = useState<Project | null>(null);
@@ -63,7 +64,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
 
     const fetchProject = async () => {
         try {
-            const response = await fetch(`/api/projects/${params.id}`);
+            const response = await fetch(`/api/projects/${id}`);
             if (response.ok) {
                 const data = await response.json();
                 setProject(data.project);
@@ -79,7 +80,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
 
     const fetchBuilds = async () => {
         try {
-            const response = await fetch(`/api/builds?project_id=${params.id}`);
+            const response = await fetch(`/api/builds?project_id=${id}`);
             if (response.ok) {
                 const data = await response.json();
                 setBuilds(data.builds || []);
@@ -90,11 +91,11 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
     };
 
     useEffect(() => {
-        if (user && params.id) {
+        if (user && id) {
             fetchProject();
             fetchBuilds();
         }
-    }, [user, params.id]);
+    }, [user, id]);
 
     const deleteSession = async (sessionId: string) => {
         if (!confirm('Are you sure you want to delete this session and its summaries?')) return;
@@ -212,7 +213,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                         {showBuildForm && (
                             <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '12px' }}>
                                 <BuildForm 
-                                    projectId={params.id} 
+                                    projectId={id} 
                                     onSuccess={(newBuild: Build) => {
                                         setBuilds([newBuild, ...builds]);
                                         setShowBuildForm(false);
@@ -306,7 +307,7 @@ export default function ProjectDetailPage({ params }: { params: { id: string } }
                         {showSessionForm && (
                             <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '12px' }}>
                                 <SessionForm
-                                    projectId={params.id}
+                                    projectId={id}
                                     onSuccess={(data: any) => {
                                         setShowSessionForm(false);
                                         setSessions([data.session, ...sessions]);

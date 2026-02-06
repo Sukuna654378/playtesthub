@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
     title: 'PlayTestHub',
     description: 'Game playtesting management platform',
 };
+
+import ChatBot from '@/components/ChatBot';
 
 export default function RootLayout({
     children,
@@ -12,7 +15,10 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en">
-            <body>{children}</body>
+            <body className="antialiased">
+                {children}
+                <ChatBot />
+            </body>
         </html>
     );
 }

@@ -56,7 +56,7 @@ async function handleGetProject(id: string, req: NextApiRequest, res: NextApiRes
                 .from('summaries')
                 .select('*')
                 .in('session_id', sessionIds)
-                .order('created_at', { ascending: false });
+                .order('generated_at', { ascending: false });
             
             if (summariesError) {
                 console.error('Error fetching summaries:', summariesError);

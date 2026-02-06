@@ -31,7 +31,7 @@ export async function callLLMSummarize(
 ): Promise<LLMSummaryResponse> {
     const apiKey = process.env.LLM_API_KEY || 'ollama'; // Default for local Ollama
     const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
-    const model = process.env.LLM_MODEL || 'deepseek-r1';
+    const model = process.env.LLM_MODEL || 'mistral:7b';
 
     // Fallback to mock summary if no API key configured and not a local Ollama setup
     if (!apiKey || (apiKey === 'your-llm-api-key' && !apiUrl.includes('localhost'))) {
@@ -52,6 +52,36 @@ export async function callLLMSummarize(
     } catch (error) {
         console.error('LLM API call failed, falling back to mock summary:', error);
         return generateMockSummary(feedbackItems, sessionMeta);
+    }
+}
+
+/**
+ * Generic chat function for AI assistant
+ */
+export async function callLLMChat(
+    messages: { role: 'user' | 'assistant' | 'system'; content: string }[]
+): Promise<string> {
+    const apiKey = process.env.LLM_API_KEY || 'ollama';
+    const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
+    const model = process.env.LLM_MODEL || 'mistral:7b';
+
+    const systemMessage = { 
+        role: 'system' as const, 
+        content: `You are the PlayTestHub Assistant. You help users navigate the platform, understand how to manage playtests, and interpret feedback. 
+        PlayTestHub is a SaaS for game developers to organize playtests, distribute builds, and get AI-summarized feedback.
+        Be helpful, concise, and professional. Use a "tester-friendly" and "dev-supportive" tone.` 
+    };
+
+    try {
+        const fullMessages = [systemMessage, ...messages];
+        const response = await callLLMWithRetry(apiUrl, apiKey, JSON.stringify(fullMessages), model, 2);
+        
+        // Extract content depending on return type
+        if (typeof response === 'string') return response;
+        return response.choices?.[0]?.message?.content || response.message?.content || "I'm sorry, I couldn't process that.";
+    } catch (error) {
+        console.error('Chat API call failed:', error);
+        return "I'm having trouble connecting to my brain right now. Please try again later!";
     }
 }
 
@@ -158,6 +188,12 @@ async function callLLMWithRetry(
             }
 
             if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error(`LLM API error: 404 Not Found. Please ensure your LLM server is running and the model "${model}" is loaded (run "ollama pull ${model}" if using Ollama).`);
+                }
+                if (response.status === 500) {
+                    throw new Error(`LLM API error: 500 Internal Server Error. This often happens on 6GB/8GB GPUs (like the RTX 3050) when VRAM is shared with Windows/Apps. Suggestion: Pull a smaller model like "deepseek-r1:1.5b" or close GPU-heavy apps.`);
+                }
                 throw new Error(`LLM API error: ${response.status} ${response.statusText}`);
             }
 
