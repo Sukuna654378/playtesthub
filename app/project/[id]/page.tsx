@@ -30,6 +30,7 @@ interface Session {
     token: string;
     start_time: string | null;
     end_time: string | null;
+    build_id: string | null;
     created_at: string;
 }
 
@@ -63,6 +64,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     }, [user, userLoading, router]);
 
     const fetchProject = async () => {
+        if (!id) return;
         try {
             const response = await fetch(`/api/projects/${id}`);
             if (response.ok) {
@@ -70,9 +72,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 setProject(data.project);
                 setSessions(data.sessions || []);
                 setSummaries(data.summaries || []);
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                console.error('Error response from project API:', response.status, errorData);
+                // Don't alert here as it might be a temporary error during navigation
             }
         } catch (err) {
-            console.error('Error fetching project:', err);
+            console.error('Network error fetching project:', err);
         } finally {
             setLoading(false);
         }
@@ -106,10 +112,46 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 setSessions(sessions.filter((s: Session) => s.id !== sessionId));
                 setSummaries(summaries.filter((s: Summary) => s.session_id !== sessionId));
             } else {
-                alert('Failed to delete session');
+                const errorData = await response.json().catch(() => ({}));
+                alert(`Failed to delete session: ${errorData.error || response.statusText}`);
             }
         } catch (err) {
             console.error('Error deleting session:', err);
+            alert('Failed to delete session due to a network error. Please check if the server is running.');
+        }
+    };
+
+    const deleteBuild = async (buildId: string) => {
+        if (!confirm('Are you sure you want to delete this build? Sessions linked to this build will also be deleted.')) return;
+        
+        try {
+            const response = await fetch(`/api/builds?id=${buildId}`, { method: 'DELETE' });
+            if (response.ok) {
+                setBuilds(builds.filter((b: Build) => b.id !== buildId));
+                // Refresh project to update sessions since CASCADE might have deleted some
+                fetchProject();
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                alert(`Failed to delete build: ${errorData.error || response.statusText}`);
+            }
+        } catch (err) {
+            console.error('Error deleting build:', err);
+        }
+    };
+
+    const deleteProject = async () => {
+        if (!confirm('Are you sure you want to delete this WHOLE project and ALL its data? This cannot be undone.')) return;
+        
+        try {
+            const response = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                router.push('/dashboard');
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                alert(`Failed to delete project: ${errorData.error || response.statusText}`);
+            }
+        } catch (err) {
+            console.error('Error deleting project:', err);
         }
     };
 
@@ -166,13 +208,33 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     return (
         <Layout>
             <div style={{ padding: '2rem 0' }}>
-                <div style={{ marginBottom: '3rem' }}>
-                    <h1 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '0.5rem', color: '#111827' }}>
-                        {project.title}
-                    </h1>
-                    <p style={{ color: '#6b7280', fontSize: '1.125rem' }}>
-                        {project.description || 'No description provided.'}
-                    </p>
+                <div style={{ marginBottom: '3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div>
+                        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '0.5rem', color: '#111827' }}>
+                            {project.title}
+                        </h1>
+                        <p style={{ color: '#6b7280', fontSize: '1.125rem' }}>
+                            {project.description || 'No description provided.'}
+                        </p>
+                    </div>
+                    <button
+                        onClick={deleteProject}
+                        style={{
+                            background: '#fee2e2',
+                            color: '#ef4444',
+                            border: 'none',
+                            padding: '0.6rem 1.2rem',
+                            borderRadius: '10px',
+                            fontSize: '0.9rem',
+                            fontWeight: '600',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem'
+                        }}
+                    >
+                        🗑️ Delete Project
+                    </button>
                 </div>
 
                 <div style={{
@@ -236,12 +298,29 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                         background: '#fff',
                                         transition: 'all 0.2s'
                                     }}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                            <h3 style={{ fontWeight: '700', color: '#111827' }}>{build.version}</h3>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                                                <h3 style={{ fontWeight: '700', color: '#111827' }}>{build.version}</h3>
+                                                <button 
+                                                    onClick={() => deleteBuild(build.id)}
+                                                    style={{
+                                                        background: 'transparent',
+                                                        border: 'none',
+                                                        color: '#ef4444',
+                                                        cursor: 'pointer',
+                                                        fontSize: '0.9rem',
+                                                        opacity: 0.5,
+                                                        padding: '2px'
+                                                    }}
+                                                    title="Delete Build"
+                                                    onMouseOver={(e: any) => e.currentTarget.style.opacity = '1'}
+                                                    onMouseOut={(e: any) => e.currentTarget.style.opacity = '0.5'}
+                                                >
+                                                    🗑️
+                                                </button>
+                                            </div>
                                             <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
                                                 {new Date(build.created_at).toLocaleDateString()}
                                             </span>
-                                        </div>
                                         {build.notes && (
                                             <p style={{ fontSize: '0.875rem', color: '#4b5563', marginTop: '0.5rem' }}>
                                                 {build.notes}
@@ -335,9 +414,23 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                                 <h3 style={{ fontWeight: '700', color: '#111827', marginBottom: '0.25rem' }}>
                                                     {session.title}
                                                 </h3>
-                                                <p style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '1rem' }}>
-                                                    Created: {new Date(session.created_at).toLocaleDateString()}
-                                                </p>
+                                                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '1rem' }}>
+                                                    <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
+                                                        Created: {new Date(session.created_at).toLocaleDateString()}
+                                                    </span>
+                                                    {session.build_id && (
+                                                        <span style={{
+                                                            fontSize: '0.7rem',
+                                                            background: '#f3f4f6',
+                                                            color: '#374151',
+                                                            padding: '0.1rem 0.4rem',
+                                                            borderRadius: '4px',
+                                                            fontWeight: '600'
+                                                        }}>
+                                                            📦 {builds.find(b => b.id === session.build_id)?.version || 'Linked Build'}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
                                             <button 
                                                 onClick={() => deleteSession(session.id)}
@@ -425,9 +518,37 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                         <h3 style={{ fontSize: '1.25rem', fontWeight: '700', marginBottom: '0.75rem', color: '#6366f1' }}>
                                             Executive Summary
                                         </h3>
-                                        <p style={{ color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap', fontSize: '1.05rem' }}>
-                                            {summary.summary_text}
-                                        </p>
+                                        {(() => {
+                                            try {
+                                                const parsed = JSON.parse(summary.summary_text);
+                                                if (parsed.summary) {
+                                                    return (
+                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
+                                                                <strong>Health:</strong> {parsed.summary.health}
+                                                            </p>
+                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
+                                                                <strong>Blocker:</strong> {parsed.summary.biggest_issue}
+                                                            </p>
+                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
+                                                                <strong>Stability:</strong> {parsed.summary.stability}
+                                                            </p>
+                                                        </div>
+                                                    );
+                                                }
+                                                return (
+                                                    <p style={{ color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap', fontSize: '1.05rem' }}>
+                                                        {summary.summary_text}
+                                                    </p>
+                                                );
+                                            } catch (e) {
+                                                return (
+                                                    <p style={{ color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap', fontSize: '1.05rem' }}>
+                                                        {summary.summary_text}
+                                                    </p>
+                                                );
+                                            }
+                                        })()}
                                     </div>
 
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
@@ -439,6 +560,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                                 {summary.top_bugs.map((bug: any, i: number) => (
                                                     <li key={i} style={{ marginBottom: '0.5rem' }}>
                                                         <strong>{bug.bug}</strong> <span style={{fontSize: '0.8rem', opacity: 0.8}}>[{bug.severity}]</span>
+                                                        {bug.repro_steps && <div style={{fontSize: '0.8rem', fontStyle: 'italic', marginTop: '0.2rem'}}>Repro: {bug.repro_steps}</div>}
                                                     </li>
                                                 ))}
                                                 {summary.top_bugs.length === 0 && <li>No bugs reported.</li>}
@@ -451,7 +573,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                             <ul style={{ paddingLeft: '1.25rem', color: '#4b5563', margin: 0 }}>
                                                 {summary.action_items.map((item: any, i: number) => (
                                                     <li key={i} style={{ marginBottom: '0.5rem' }}>
-                                                        <strong>{item.priority}:</strong> {item.item}
+                                                        <strong>{item.priority}:</strong> {item.task || item.item}
                                                     </li>
                                                 ))}
                                             </ul>

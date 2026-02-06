@@ -62,7 +62,7 @@ export default function ChatBot() {
                             </div>
                             <div>
                                 <p className="font-bold text-sm">PlayTestHub AI</p>
-                                <p className="text-[10px] opacity-80">DeepSeek r1 powered</p>
+                                <p className="text-[10px] opacity-80">Phi-3 Mini powered</p>
                             </div>
                         </div>
                         <button onClick={() => setIsOpen(false)} className="text-white hover:opacity-70">

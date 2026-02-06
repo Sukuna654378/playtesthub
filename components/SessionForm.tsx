@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface SessionFormProps {
     projectId: string;
@@ -11,8 +11,29 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
     const [title, setTitle] = useState('');
     const [startTime, setStartTime] = useState('');
     const [endTime, setEndTime] = useState('');
+    const [builds, setBuilds] = useState<any[]>([]);
+    const [selectedBuildId, setSelectedBuildId] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        const fetchBuilds = async () => {
+            try {
+                const response = await fetch(`/api/builds?project_id=${projectId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    setBuilds(data.builds || []);
+                    if (data.builds?.length > 0) {
+                        setSelectedBuildId(data.builds[0].id);
+                    }
+                }
+            } catch (err) {
+                console.error('Error fetching builds:', err);
+            }
+        };
+
+        fetchBuilds();
+    }, [projectId]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -28,6 +49,7 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
                     title,
                     start_time: startTime || null,
                     end_time: endTime || null,
+                    build_id: selectedBuildId || null,
                 }),
             });
 
@@ -106,6 +128,36 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
                         }}
                     />
                 </div>
+            </div>
+
+            <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                    Linked Build
+                </label>
+                <select
+                    value={selectedBuildId}
+                    onChange={(e) => setSelectedBuildId(e.target.value)}
+                    style={{
+                        width: '100%',
+                        padding: '0.5rem',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        fontSize: '1rem',
+                        background: 'white'
+                    }}
+                >
+                    <option value="">No build linked</option>
+                    {builds.map((build) => (
+                        <option key={build.id} value={build.id}>
+                            {build.version} ({new Date(build.created_at).toLocaleDateString()})
+                        </option>
+                    ))}
+                </select>
+                {builds.length === 0 && (
+                    <p style={{ fontSize: '0.8rem', color: '#666', marginTop: '0.4rem' }}>
+                        No builds available. Create a build first to link it to this session.
+                    </p>
+                )}
             </div>
 
             {error && (

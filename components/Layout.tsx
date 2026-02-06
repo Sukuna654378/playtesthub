@@ -111,7 +111,7 @@ export default function Layout({ children }: LayoutProps) {
             }}>
                 <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
                     <p style={{ fontWeight: '500', marginBottom: '0.5rem' }}>&copy; 2026 PlayTestHub</p>
-                    <p>Built for developers. Powered by Deepseek R1.</p>
+                    <p>Built for developers. Powered by Phi-3 Mini.</p>
                 </div>
             </footer>
         </div>

@@ -10,27 +10,34 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (req.method === 'DELETE') {
         try {
-            // Delete related summaries first (if not cascading)
-            await supabaseAdmin
-                .from('summaries')
-                .delete()
-                .eq('session_id', id);
-
-            // Delete session
-            const { error } = await supabaseAdmin
+            console.log(`[API] Attempting to delete session: ${id}`);
+            
+            // Delete session - related summaries will be deleted by DB CASCADE
+            const { error, count } = await supabaseAdmin
                 .from('sessions')
-                .delete()
+                .delete({ count: 'exact' })
                 .eq('id', id);
 
             if (error) {
-                console.error('Error deleting session:', error);
-                return res.status(500).json({ error: error.message });
+                console.error('[API] Supabase error deleting session:', error);
+                return res.status(500).json({ 
+                    error: error.message,
+                    details: error.details,
+                    hint: error.hint
+                });
             }
 
-            return res.status(200).json({ message: 'Session deleted successfully' });
-        } catch (err) {
-            console.error('Unexpected error:', err);
-            return res.status(500).json({ error: 'Internal server error' });
+            console.log(`[API] Successfully deleted session: ${id}. Rows affected: ${count}`);
+            return res.status(200).json({ 
+                message: 'Session deleted successfully',
+                deletedCount: count 
+            });
+        } catch (err: any) {
+            console.error('[API] Unexpected error during session deletion:', err);
+            return res.status(500).json({ 
+                error: 'Internal server error',
+                message: err.message
+            });
         }
     } else {
         return res.status(405).json({ error: 'Method not allowed' });

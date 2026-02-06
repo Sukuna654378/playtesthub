@@ -1,8 +1,6 @@
 -- PlayTestHub Database Schema
-
 -- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- Users table
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -10,7 +8,6 @@ CREATE TABLE users (
     role TEXT NOT NULL CHECK (role IN ('developer', 'tester', 'admin')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 -- Projects table
 CREATE TABLE projects (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -20,7 +17,6 @@ CREATE TABLE projects (
     public BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 -- Builds table
 CREATE TABLE builds (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -28,9 +24,10 @@ CREATE TABLE builds (
     version TEXT NOT NULL,
     metadata JSONB,
     storage_path TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    download_url VARCHAR(255),
+    notes TEXT
 );
-
 -- Sessions table
 CREATE TABLE sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -41,7 +38,6 @@ CREATE TABLE sessions (
     token TEXT UNIQUE NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 -- Testers table
 CREATE TABLE testers (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -49,7 +45,6 @@ CREATE TABLE testers (
     name TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 -- Invitations table
 CREATE TABLE invitations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -59,19 +54,20 @@ CREATE TABLE invitations (
     sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     accepted BOOLEAN NOT NULL DEFAULT false
 );
-
 -- Feedback table
 CREATE TABLE feedback (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     session_id UUID NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
     tester_email TEXT NOT NULL,
-    rating SMALLINT CHECK (rating >= 1 AND rating <= 5),
+    rating SMALLINT CHECK (
+        rating >= 1
+        AND rating <= 5
+    ),
     comment TEXT,
     playtime_seconds INTEGER,
     crash_count INTEGER,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 -- Summaries table
 CREATE TABLE summaries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -81,7 +77,6 @@ CREATE TABLE summaries (
     action_items JSONB,
     generated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 -- Indexes on foreign keys
 CREATE INDEX idx_projects_owner_id ON projects(owner_id);
 CREATE INDEX idx_builds_project_id ON builds(project_id);
@@ -89,11 +84,9 @@ CREATE INDEX idx_sessions_project_id ON sessions(project_id);
 CREATE INDEX idx_invitations_session_id ON invitations(session_id);
 CREATE INDEX idx_feedback_session_id ON feedback(session_id);
 CREATE INDEX idx_summaries_session_id ON summaries(session_id);
-
 -- Indexes on token fields
 CREATE INDEX idx_sessions_token ON sessions(token);
 CREATE INDEX idx_invitations_token ON invitations(token);
-
 -- Additional useful indexes
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_testers_email ON testers(email);

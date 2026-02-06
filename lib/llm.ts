@@ -16,9 +16,26 @@ interface SessionMeta {
 }
 
 interface LLMSummaryResponse {
-    summary: string;
-    top_bugs: Array<{ bug: string; severity?: string; steps?: string }>;
-    action_items: Array<{ priority: string; item: string }>;
+    summary: {
+        health: string;
+        biggest_issue: string;
+        stability: string;
+    };
+    top_bugs: Array<{ 
+        bug: string; 
+        severity: 'high' | 'medium' | 'low'; 
+        repro_steps: string; 
+        suggested_fix: string 
+    }>;
+    action_items: Array<{ 
+        priority: 'high' | 'medium' | 'low'; 
+        task: string 
+    }>;
+    stats: {
+        crash_rate: string;
+        engagement_score: string;
+        frustration_level: 'low' | 'medium' | 'high';
+    };
 }
 
 /**
@@ -31,7 +48,7 @@ export async function callLLMSummarize(
 ): Promise<LLMSummaryResponse> {
     const apiKey = process.env.LLM_API_KEY || 'ollama'; // Default for local Ollama
     const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
-    const model = process.env.LLM_MODEL || 'mistral:7b';
+    const model = process.env.LLM_MODEL || 'phi3:mini';
 
     // Fallback to mock summary if no API key configured and not a local Ollama setup
     if (!apiKey || (apiKey === 'your-llm-api-key' && !apiUrl.includes('localhost'))) {
@@ -63,7 +80,7 @@ export async function callLLMChat(
 ): Promise<string> {
     const apiKey = process.env.LLM_API_KEY || 'ollama';
     const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
-    const model = process.env.LLM_MODEL || 'mistral:7b';
+    const model = process.env.LLM_MODEL || 'phi3:mini';
 
     const systemMessage = { 
         role: 'system' as const, 
@@ -98,39 +115,62 @@ function buildSummarizationPrompt(
         .filter(f => f.playtime)
         .reduce((sum, f) => sum + (f.playtime || 0), 0) / feedbackItems.filter(f => f.playtime).length || 0;
 
-    const feedbackDetails = feedbackItems
-        .map((f, i) => `
-Feedback #${i + 1}:
-  Rating: ${f.rating}/5
-  Playtime: ${f.playtime ? Math.round(f.playtime / 60) + ' minutes' : 'N/A'}
-  Crashes: ${f.crash_count || 0}
-  Comment: ${f.comment || 'No comment provided'}
-    `)
+    const feedbackList = feedbackItems
+        .map((f, i) => `Tester #${i + 1}: [Rating: ${f.rating}/5, Playtime: ${f.playtime ? Math.round(f.playtime / 60) + 'm' : 'N/A'}, Crashes: ${f.crash_count || 0}] Comment: ${f.comment || 'No comment'}`)
         .join('\n');
 
-    return `You are a Senior Game Technical Lead. Analyze the following playtest feedback and provide a technical post-mortem and implementation plan.
-    
-**Session Information:**
-- Title: ${sessionMeta.title}
-- Start Time: ${sessionMeta.start_time ? new Date(sessionMeta.start_time).toLocaleDateString() : 'Not specified'}
-- Average Rating: ${avgRating.toFixed(1)}/5
-- Total Crashes: ${totalCrashes}
-- Average Playtime: ${Math.round(avgPlaytime / 60)} minutes
+    return `You are a practical Game Engineering Analyst.  
+Your job is to help a solo game developer improve their prototype based on real playtest feedback.
 
-**Tester Feedback Data:**
-${feedbackDetails}
+Analyze the following playtest session and return ONLY valid JSON — nothing else.
 
-**Instructions:**
-Your task is to provide deep technical insights that help a developer prioritize their next sprint. Provide your analysis in VALID JSON format only.
+SESSION INFO:
+Title: ${sessionMeta.title}
+Average Rating: ${avgRating.toFixed(1)}/5  
+Total Crashes: ${totalCrashes}  
+Average Playtime: ${Math.round(avgPlaytime / 60)} minutes  
 
-The JSON must have exactly these three fields:
-1. "summary": A dense, 3-line technical briefing. Line 1: Overall architectural health. Line 2: The single most impactful friction point. Line 3: Stability report.
-2. "top_bugs": An array of objects: {"bug": "Technical description", "severity": "high/medium/low", "steps": "Reproduction steps", "suggested_fix": "Technical hypothesis or codebase area"}.
-3. "action_items": An array of objects: {"priority": "high/medium/low", "item": "Specific engineering task"}.
+TESTER FEEDBACK:
+${feedbackList}
 
-**Constraints:**
-- Avoid generic phrases like "check this". Be technically prescriptive.
-- Return ONLY valid JSON.`;
+TASK:
+Provide concise, actionable, and technical insights that a student game developer can actually implement.
+
+Return exactly this JSON structure:
+
+{
+  "summary": {
+    "health": "one clear sentence about overall game quality",
+    "biggest_issue": "the single most critical problem",
+    "stability": "one sentence about crashes/performance"
+  },
+  "top_bugs": [
+    {
+      "bug": "clear technical description",
+      "severity": "high/medium/low",
+      "repro_steps": "how to reproduce",
+      "suggested_fix": "concrete code or design idea"
+    }
+  ],
+  "action_items": [
+    {
+      "priority": "high/medium/low",
+      "task": "specific next step for the developer"
+    }
+  ],
+  "stats": {
+    "crash_rate": "percentage",
+    "engagement_score": "0-100",
+    "frustration_level": "low/medium/high"
+  }
+}
+
+RULES:
+- Be practical, not academic.
+- Avoid vague advice like “improve UI.”
+- Assume this is a student working alone.
+- Keep answers short but useful.
+- DO NOT include any conversational preamble, markdown headers like "**Summary:", or postscripts. Return ONLY the JSON object.`;
 }
 
 /**
@@ -171,11 +211,11 @@ async function callLLMWithRetry(
                         { role: 'user', content: prompt }
                     ],
                     temperature: 0.7,
-                    // Note: Local models like Deepseek R1 via Ollama/LM Studio 
+                    // Note: Local models like Phi-3 Mini via Ollama/LM Studio 
                     // use OpenAI-compatible chat completions format.
                 }),
                 // Add timeout to prevent hanging requests
-                signal: AbortSignal.timeout(30000), // 30 second timeout
+                signal: AbortSignal.timeout(60000), // 60 second timeout
             });
 
             // Handle rate limiting
@@ -192,7 +232,7 @@ async function callLLMWithRetry(
                     throw new Error(`LLM API error: 404 Not Found. Please ensure your LLM server is running and the model "${model}" is loaded (run "ollama pull ${model}" if using Ollama).`);
                 }
                 if (response.status === 500) {
-                    throw new Error(`LLM API error: 500 Internal Server Error. This often happens on 6GB/8GB GPUs (like the RTX 3050) when VRAM is shared with Windows/Apps. Suggestion: Pull a smaller model like "deepseek-r1:1.5b" or close GPU-heavy apps.`);
+                    throw new Error(`LLM API error: 500 Internal Server Error. This often happens on 6GB/8GB GPUs (like the RTX 3050) when VRAM is shared with Windows/Apps. Suggestion: Pull a smaller model (like "phi3:mini" or "tinyllama") or close GPU-heavy apps.`);
                 }
                 throw new Error(`LLM API error: ${response.status} ${response.statusText}`);
             }
@@ -224,15 +264,23 @@ function parseAndValidateLLMResponse(response: any): LLMSummaryResponse {
         // If response is already an object with expected structure, use it
         let parsed = response;
 
-        // If response is a string, try to parse as JSON
+        // If response is a string, try to extract and parse as JSON
         if (typeof response === 'string') {
-            // Remove markdown code blocks if present
-            const cleaned = response.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+            // Find the first '{' and the last '}'
+            const firstBrace = response.indexOf('{');
+            const lastBrace = response.lastIndexOf('}');
+
+            if (firstBrace === -1 || lastBrace === -1) {
+                console.error('No JSON braces found in LLM response:', response);
+                throw new Error('No JSON found in response');
+            }
+
+            const cleaned = response.substring(firstBrace, lastBrace + 1).trim();
             parsed = JSON.parse(cleaned);
         }
 
         // Validate required fields
-        if (!parsed.summary || !Array.isArray(parsed.top_bugs) || !Array.isArray(parsed.action_items)) {
+        if (!parsed.summary || typeof parsed.summary !== 'object' || !Array.isArray(parsed.top_bugs) || !Array.isArray(parsed.action_items) || !parsed.stats) {
             throw new Error('Invalid LLM response structure');
         }
 
@@ -240,6 +288,7 @@ function parseAndValidateLLMResponse(response: any): LLMSummaryResponse {
             summary: parsed.summary,
             top_bugs: parsed.top_bugs,
             action_items: parsed.action_items,
+            stats: parsed.stats
         };
     } catch (error) {
         console.error('Failed to parse LLM response:', error);
@@ -346,11 +395,25 @@ Technical stability shows ${totalCrashes} critical failures, requiring an immedi
     }
 
     return {
-        summary,
-        top_bugs,
-        action_items: action_items.slice(0, 3).map(ai => ({
-            ...ai,
-            item: ai.item.replace(/\s+/g, ' ') // Ensure clean strings
+        summary: {
+            health: `System health for "${sessionMeta.title}" is currently ${sentiment} based on ${feedbackItems.length} data points.`,
+            biggest_issue: `The primary bottleneck appears to be related to ${commonWords[0] || 'core interactions'}.`,
+            stability: `Technical stability shows ${totalCrashes} critical failures requiring audit.`
+        },
+        top_bugs: top_bugs.map(b => ({
+            bug: b.bug,
+            severity: b.severity as 'high' | 'medium' | 'low',
+            repro_steps: b.steps,
+            suggested_fix: b.suggested_fix
         })),
+        action_items: action_items.slice(0, 3).map(ai => ({
+            priority: ai.priority as 'high' | 'medium' | 'low',
+            task: ai.item.replace(/\s+/g, ' ')
+        })),
+        stats: {
+            crash_rate: `${((totalCrashes / feedbackItems.length) * 100).toFixed(1)}%`,
+            engagement_score: Math.round(avgRating * 20).toString(),
+            frustration_level: avgRating < 3 ? 'high' : avgRating < 4 ? 'medium' : 'low'
+        }
     };
 }

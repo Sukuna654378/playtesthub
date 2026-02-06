@@ -1,8 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import Layout from '@/components/Layout';
 import FeedbackForm from '@/components/FeedbackForm';
+
+interface Build {
+    id: string;
+    version: string;
+    download_url: string;
+    notes: string;
+}
 
 interface Session {
     id: string;
@@ -10,34 +17,35 @@ interface Session {
     project_id: string;
     start_time: string | null;
     end_time: string | null;
+    build_id: string | null;
+    builds?: Build;
 }
 
-export default function SessionJoinPage({ params }: { params: { token: string } }) {
+export default function SessionJoinPage({ params }: { params: Promise<{ token: string }> }) {
+    const { token } = use(params);
     const [session, setSession] = useState<Session | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
     useEffect(() => {
-        if (params.token) {
+        if (token) {
             fetchSession();
         }
-    }, [params.token]);
+    }, [token]);
 
     const fetchSession = async () => {
         try {
-            // In a real app, you'd have an API endpoint to validate token and get session
-            // For now, this is a placeholder that simulates the API call
-            setLoading(false);
-            // Mock session data - replace with actual API call
-            setSession({
-                id: 'mock-id',
-                title: 'Test Session',
-                project_id: 'mock-project',
-                start_time: null,
-                end_time: null,
-            });
+            const response = await fetch(`/api/sessions/join/${token}`);
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.error || 'Invalid or expired session link');
+            }
+            
+            const data = await response.json();
+            setSession(data.session);
         } catch (err: any) {
-            setError('Invalid or expired session link');
+            setError(err.message || 'Invalid or expired session link');
+        } finally {
             setLoading(false);
         }
     };
@@ -103,31 +111,70 @@ export default function SessionJoinPage({ params }: { params: { token: string } 
                     <div style={{
                         padding: '1.5rem',
                         background: 'linear-gradient(135deg, #667eea15 0%, #764ba215 100%)',
-                        borderRadius: '8px',
+                        borderRadius: '24px',
                         border: '1px solid #667eea30',
                         marginTop: '1.5rem'
                     }}>
-                        <h3 style={{ fontSize: '1.125rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+                        <h3 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '0.75rem', color: '#111827' }}>
                             📥 Download Game Build
                         </h3>
-                        <p style={{ color: '#6c757d', marginBottom: '1rem', fontSize: '0.875rem' }}>
-                            Download link will be available here once a build is uploaded.
-                        </p>
-                        <button
-                            disabled
-                            style={{
-                                background: '#ccc',
-                                color: '#666',
-                                border: 'none',
-                                padding: '0.75rem 1.5rem',
-                                borderRadius: '4px',
-                                fontSize: '1rem',
-                                fontWeight: '500',
-                                cursor: 'not-allowed'
-                            }}
-                        >
-                            No Build Available
-                        </button>
+                        
+                        {session.builds ? (
+                            <>
+                                <div style={{ marginBottom: '1.25rem' }}>
+                                    <p style={{ fontWeight: '700', color: '#4f46e5', marginBottom: '0.25rem' }}>
+                                        Version: {session.builds.version}
+                                    </p>
+                                    {session.builds.notes && (
+                                        <p style={{ fontSize: '0.875rem', color: '#4b5563', fontStyle: 'italic' }}>
+                                            "{session.builds.notes}"
+                                        </p>
+                                    )}
+                                </div>
+                                <a
+                                    href={session.builds.download_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                        display: 'inline-block',
+                                        background: '#111827',
+                                        color: 'white',
+                                        textDecoration: 'none',
+                                        padding: '0.875rem 2rem',
+                                        borderRadius: '12px',
+                                        fontSize: '1rem',
+                                        fontWeight: '600',
+                                        transition: 'transform 0.2s',
+                                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)'
+                                    }}
+                                    onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.02)'}
+                                    onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                                >
+                                    Download Now
+                                </a>
+                            </>
+                        ) : (
+                            <>
+                                <p style={{ color: '#6b7280', marginBottom: '1rem', fontSize: '0.875rem' }}>
+                                    No build has been linked to this session by the developer yet.
+                                </p>
+                                <button
+                                    disabled
+                                    style={{
+                                        background: '#f3f4f6',
+                                        color: '#9ca3af',
+                                        border: 'none',
+                                        padding: '0.75rem 1.5rem',
+                                        borderRadius: '12px',
+                                        fontSize: '1rem',
+                                        fontWeight: '600',
+                                        cursor: 'not-allowed'
+                                    }}
+                                >
+                                    No Build Available
+                                </button>
+                            </>
+                        )}
                     </div>
                 </div>
 
@@ -142,7 +189,7 @@ export default function SessionJoinPage({ params }: { params: { token: string } 
                     </h2>
 
                     <FeedbackForm
-                        sessionToken={params.token}
+                        sessionToken={token}
                         onSuccess={() => {
                             // Optionally show a success message or redirect
                         }}

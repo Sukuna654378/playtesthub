@@ -23,6 +23,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         if (feedbackError) throw feedbackError;
 
+        // 1b. Fetch session meta for the prompt
+        const { data: sessionMeta, error: sessionError } = await supabaseAdmin
+            .from('sessions')
+            .select('title, created_at')
+            .eq('id', id)
+            .single();
+
+        if (sessionError) throw sessionError;
+
         const testersCount = feedback.length;
         if (testersCount === 0) {
             return res.status(400).json({ error: 'No feedback available for this session.' });
@@ -46,17 +55,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             .map(f => f.feedback_text)
             .filter(t => t && t.trim().length > 0);
 
-        // 3. Prepare prompt data
-        const promptData = `
-Session Stats:
-${JSON.stringify(stats, null, 2)}
+        // 3. Prepare data for LLM
+        const feedbackItems = feedback.map(f => ({
+            rating: f.overall_rating || 0,
+            comment: f.feedback_text || '',
+            playtime: f.play_duration_seconds,
+            crash_count: f.crash_count
+        }));
 
-Tester Comments:
-${comments.map((c, i) => `${i + 1}. ${c}`).join('\n')}
-`;
+        const meta = {
+            title: sessionMeta.title || 'Untitled Session',
+            start_time: sessionMeta.created_at
+        };
 
         // 4. Call LLM
-        const summary = await callLLMSummarize(promptData);
+        const summary = await callLLMSummarize(feedbackItems, meta);
 
         // 5. Store result in summaries table
         const { data: summaryRecord, error: summaryError } = await supabaseAdmin
@@ -64,8 +77,8 @@ ${comments.map((c, i) => `${i + 1}. ${c}`).join('\n')}
             .insert({
                 session_id: id,
                 summary_text: summary.summary,
-                top_bugs: summary.topBugs,
-                action_items: summary.actionItems
+                top_bugs: summary.top_bugs,
+                action_items: summary.action_items
             })
             .select()
             .single();

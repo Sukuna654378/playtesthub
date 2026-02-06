@@ -51,7 +51,7 @@ export default function LandingPage() {
                     fontWeight: '400'
                 }}>
                     The centralized hub for game developers to collect feedback, 
-                    track testing sessions, and extract actionable insights using Deepseek R1.
+                    track testing sessions, and extract actionable insights using Phi-3 Mini.
                 </p>
 
                 <div style={{
@@ -138,8 +138,8 @@ export default function LandingPage() {
                             },
                             {
                                 icon: '🤖',
-                                title: 'Deepseek AI Insights',
-                                desc: 'Automated feedback summaries and bug identification powered by Deepseek R1.',
+                                title: 'Phi-3 AI Insights',
+                                desc: 'Automated feedback summaries and bug identification powered by Phi-3 Mini.',
                                 gradient: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)'
                             }
                         ].map((feature, i) => (

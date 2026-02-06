@@ -64,9 +64,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // 5. Store the result in table "summaries"
         const { data: summaryRecord, error: summaryError } = await supabaseAdmin
             .from('summaries')
-            .insert({
+            .upsert({
                 session_id: id,
-                summary_text: llmResult.summary,
+                summary_text: JSON.stringify({
+                    summary: llmResult.summary,
+                    stats: llmResult.stats
+                }),
                 top_bugs: llmResult.top_bugs,
                 action_items: llmResult.action_items,
             })
@@ -78,7 +81,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // 6. Return the AI insights as JSON
         return res.status(200).json({
             stats,
-            insights: summaryRecord
+            insights: {
+                ...llmResult,
+                id: summaryRecord.id
+            }
         });
 
     } catch (err: any) {

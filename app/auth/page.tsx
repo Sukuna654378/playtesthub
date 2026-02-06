@@ -2,143 +2,120 @@
 
 import { useState } from 'react';
 import Layout from '@/components/Layout';
+import AuthSignIn from '@/components/AuthSignIn';
+import AuthSignUp from '@/components/AuthSignUp';
 
 export default function AuthPage() {
-    const [email, setEmail] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState(false);
-
-    const [magicLink, setMagicLink] = useState('');
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        setError('');
-        setSuccess(false);
-        setMagicLink('');
-
-        try {
-            const response = await fetch('/api/auth/send-link', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Failed to send magic link');
-            }
-
-            setSuccess(true);
-            if (data.link) {
-                setMagicLink(data.link);
-            }
-            setEmail('');
-        } catch (err: any) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const [isSignIn, setIsSignIn] = useState(true);
 
     return (
         <Layout>
             <div style={{
-                maxWidth: '400px',
-                margin: '4rem auto',
-                padding: '2rem',
-                background: 'white',
-                borderRadius: '8px',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                minHeight: '80vh',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '2rem 1rem',
+                position: 'relative',
+                overflow: 'hidden'
             }}>
-                <h1 style={{
-                    fontSize: '2rem',
-                    fontWeight: 'bold',
-                    marginBottom: '1.5rem',
-                    textAlign: 'center'
-                }}>
-                    Sign In
-                </h1>
+                {/* Dynamic Background Elements */}
+                <div style={{
+                    position: 'absolute',
+                    top: '-10%',
+                    right: '-5%',
+                    width: '400px',
+                    height: '400px',
+                    background: 'radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%)',
+                    borderRadius: '50%',
+                    filter: 'blur(60px)',
+                    zIndex: 0
+                }} />
+                <div style={{
+                    position: 'absolute',
+                    bottom: '-10%',
+                    left: '-5%',
+                    width: '400px',
+                    height: '400px',
+                    background: 'radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%)',
+                    borderRadius: '50%',
+                    filter: 'blur(60px)',
+                    zIndex: 0
+                }} />
 
-                <p style={{
-                    color: '#6c757d',
-                    marginBottom: '2rem',
-                    textAlign: 'center'
+                <div style={{
+                    position: 'relative',
+                    width: '100%',
+                    maxWidth: '440px',
+                    background: 'rgba(255, 255, 255, 0.7)',
+                    backdropFilter: 'blur(20px) saturate(180%)',
+                    WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                    borderRadius: '24px',
+                    border: '1px solid rgba(255, 255, 255, 0.3)',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.1)',
+                    padding: '3rem 2.5rem',
+                    zIndex: 10
                 }}>
-                    Enter your email to receive a magic link for passwordless sign-in.
-                </p>
-
-                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                    <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                            Email Address
-                        </label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            placeholder="you@example.com"
-                            style={{
-                                width: '100%',
-                                padding: '0.75rem',
-                                border: '1px solid #ddd',
-                                borderRadius: '4px',
-                                fontSize: '1rem'
-                            }}
-                        />
+                    <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+                        <div style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '56px',
+                            height: '56px',
+                            background: 'white',
+                            borderRadius: '16px',
+                            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.05)',
+                            marginBottom: '1.5rem',
+                            fontSize: '1.5rem'
+                        }}>
+                            🎮
+                        </div>
+                        <h1 style={{
+                            fontSize: '1.875rem',
+                            fontWeight: '800',
+                            color: '#111827',
+                            marginBottom: '0.5rem',
+                            letterSpacing: '-0.025em'
+                        }}>
+                            {isSignIn ? 'Welcome Back' : 'Join PlayTestHub'}
+                        </h1>
+                        <p style={{ color: '#6b7280', fontSize: '0.95rem' }}>
+                            {isSignIn 
+                                ? 'Sign in to manage your game playtests' 
+                                : 'Start collecting actionable AI-powered feedback'}
+                        </p>
                     </div>
 
-                    {error && (
-                        <div style={{
-                            padding: '0.75rem',
-                            background: '#fee',
-                            border: '1px solid #fcc',
-                            borderRadius: '4px',
-                            color: '#c00'
-                        }}>
-                            {error}
-                        </div>
-                    )}
+                    {isSignIn ? <AuthSignIn /> : <AuthSignUp />}
 
-                    {success && (
-                        <div style={{
-                            padding: '0.75rem',
-                            background: '#efe',
-                            border: '1px solid #cfc',
-                            borderRadius: '4px',
-                            color: '#060'
-                        }}>
-                            Magic link generated!
-                            {magicLink && (
-                                <div style={{ marginTop: '0.5rem', wordBreak: 'break-all' }}>
-                                    <p>Since email sending is not configured, here is your login link:</p>
-                                    <a href={magicLink} style={{ fontWeight: 'bold', color: '#060' }}>Click here to login</a>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        style={{
-                            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                            color: 'white',
-                            border: 'none',
-                            padding: '0.75rem 1.5rem',
-                            borderRadius: '4px',
-                            fontSize: '1rem',
-                            fontWeight: '500',
-                            cursor: loading ? 'not-allowed' : 'pointer',
-                            opacity: loading ? 0.6 : 1
-                        }}
-                    >
-                        {loading ? 'Sending...' : 'Send Magic Link'}
-                    </button>
-                </form>
+                    <div style={{ 
+                        marginTop: '2rem', 
+                        textAlign: 'center', 
+                        paddingTop: '2rem',
+                        borderTop: '1px solid rgba(0,0,0,0.05)'
+                    }}>
+                        <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
+                            {isSignIn ? "New to the platform?" : "Already have an account?"}
+                        </p>
+                        <button 
+                            onClick={() => setIsSignIn(!isSignIn)}
+                            style={{
+                                background: 'none',
+                                border: 'none',
+                                color: '#6366f1',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                fontSize: '0.95rem',
+                                transition: 'color 0.2s ease'
+                            }}
+                            onMouseOver={(e) => e.currentTarget.style.color = '#4f46e5'}
+                            onMouseOut={(e) => e.currentTarget.style.color = '#6366f1'}
+                        >
+                            {isSignIn ? 'Create an account' : 'Sign in to existing account'}
+                        </button>
+                    </div>
+                </div>
             </div>
         </Layout>
     );

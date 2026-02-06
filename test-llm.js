@@ -22,7 +22,7 @@ const env = loadEnv();
 
 async function testLLM() {
     const apiUrl = env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
-    const model = env.LLM_MODEL || 'deepseek-r1';
+    const model = env.LLM_MODEL || 'phi3:mini';
     const apiKey = 'ollama';
 
     console.log(`Testing LLM API: ${apiUrl}`);

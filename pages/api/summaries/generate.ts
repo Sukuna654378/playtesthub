@@ -88,9 +88,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Store summary in database
         const { data: summary, error: summaryError } = await supabaseAdmin
             .from('summaries')
-            .insert({
+            .upsert({
                 session_id,
-                summary_text: llmResult.summary,
+                summary_text: JSON.stringify({
+                    summary: llmResult.summary,
+                    stats: llmResult.stats
+                }),
                 top_bugs: llmResult.top_bugs,
                 action_items: llmResult.action_items,
             })

@@ -7,7 +7,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
-    const { project_id, title, start_time, end_time } = req.body;
+    const { project_id, title, start_time, end_time, build_id } = req.body;
 
     // Validate required fields
     if (!project_id || !title) {
@@ -27,6 +27,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                 start_time: start_time || null,
                 end_time: end_time || null,
                 token,
+                build_id: build_id || null,
             })
             .select()
             .single();

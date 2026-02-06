@@ -10,8 +10,8 @@ export type User = {
 
 export type Project = {
     id: string;
-    user_id: string;
-    name: string;
+    owner_id: string;
+    title: string;
     description?: string;
     created_at: string;
     updated_at: string;
@@ -70,7 +70,7 @@ export const db = {
         const { data, error } = await supabase
             .from('projects')
             .select('*')
-            .eq('user_id', userId)
+            .eq('owner_id', userId)
             .order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -88,10 +88,10 @@ export const db = {
         return data;
     },
 
-    async createProject(userId: string, name: string, description?: string): Promise<Project> {
+    async createProject(ownerId: string, title: string, description?: string): Promise<Project> {
         const { data, error } = await supabase
             .from('projects')
-            .insert({ user_id: userId, name, description })
+            .insert({ owner_id: ownerId, title, description })
             .select()
             .single();
 

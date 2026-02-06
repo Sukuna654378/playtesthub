@@ -48,6 +48,24 @@ export default function DashboardPage() {
         }
     };
 
+    const deleteProject = async (e: React.MouseEvent, projectId: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        if (!confirm('Are you sure you want to delete this project?')) return;
+        
+        try {
+            const response = await fetch(`/api/projects/${projectId}`, { method: 'DELETE' });
+            if (response.ok) {
+                setProjects(projects.filter(p => p.id !== projectId));
+            } else {
+                alert('Failed to delete project');
+            }
+        } catch (err) {
+            console.error('Error deleting project:', err);
+        }
+    };
+
     if (userLoading || loading) {
         return (
             <Layout>
@@ -170,14 +188,37 @@ export default function DashboardPage() {
                                     }}
                                 >
                                     <div style={{
-                                        marginBottom: '1rem',
-                                        fontSize: '0.75rem',
-                                        fontWeight: '700',
-                                        textTransform: 'uppercase',
-                                        letterSpacing: '0.05em',
-                                        color: '#6366f1'
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center',
+                                        marginBottom: '1rem'
                                     }}>
-                                        Project
+                                        <div style={{
+                                            fontSize: '0.75rem',
+                                            fontWeight: '700',
+                                            textTransform: 'uppercase',
+                                            letterSpacing: '0.05em',
+                                            color: '#6366f1'
+                                        }}>
+                                            Project
+                                        </div>
+                                        <button 
+                                            onClick={(e) => deleteProject(e, project.id)}
+                                            style={{
+                                                background: 'transparent',
+                                                border: 'none',
+                                                color: '#f87171',
+                                                padding: '4px',
+                                                cursor: 'pointer',
+                                                opacity: 0.6,
+                                                zIndex: 10
+                                            }}
+                                            onMouseOver={(e) => e.currentTarget.style.opacity = '1'}
+                                            onMouseOut={(e) => e.currentTarget.style.opacity = '0.6'}
+                                            title="Delete Project"
+                                        >
+                                            🗑️
+                                        </button>
                                     </div>
                                     <h3 style={{
                                         fontSize: '1.35rem',
