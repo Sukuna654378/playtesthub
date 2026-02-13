@@ -5,97 +5,90 @@
 @theme inline {
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-
-  --color-background: var(--bg);
-  --color-foreground: var(--fg);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-fg);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-fg);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-fg);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-fg);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-fg);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-fg);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-fg);
-  --color-border: var(--border-c);
-  --color-input: var(--input-c);
-  --color-ring: var(--ring-c);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-
   --radius: 0.75rem;
+
+  --color-background: initial;
+  --color-foreground: initial;
+  --color-card: initial;
+  --color-card-foreground: initial;
+  --color-popover: initial;
+  --color-popover-foreground: initial;
+  --color-primary: initial;
+  --color-primary-foreground: initial;
+  --color-secondary: initial;
+  --color-secondary-foreground: initial;
+  --color-muted: initial;
+  --color-muted-foreground: initial;
+  --color-accent: initial;
+  --color-accent-foreground: initial;
+  --color-destructive: initial;
+  --color-destructive-foreground: initial;
+  --color-border: initial;
+  --color-input: initial;
+  --color-ring: initial;
+  --color-success: initial;
+  --color-warning: initial;
 }
 
-/* Light mode values (default) */
 :root {
-  --bg: #f8f9fb;
-  --fg: #0f1117;
-  --card: #ffffff;
-  --card-fg: #0f1117;
-  --popover: #ffffff;
-  --popover-fg: #0f1117;
-  --primary: #4f46e5;
-  --primary-fg: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-fg: #1e293b;
-  --muted: #f1f5f9;
-  --muted-fg: #64748b;
-  --accent: #f1f5f9;
-  --accent-fg: #1e293b;
-  --destructive: #ef4444;
-  --destructive-fg: #ffffff;
-  --border-c: #e2e8f0;
-  --input-c: #e2e8f0;
-  --ring-c: #4f46e5;
-  --success: #10b981;
-  --warning: #f59e0b;
+  --color-background: #f8f9fb;
+  --color-foreground: #0f1117;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f1117;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0f1117;
+  --color-primary: #4f46e5;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f1f5f9;
+  --color-secondary-foreground: #1e293b;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #64748b;
+  --color-accent: #f1f5f9;
+  --color-accent-foreground: #1e293b;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e2e8f0;
+  --color-input: #e2e8f0;
+  --color-ring: #4f46e5;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
 }
 
-/* Dark mode values */
 .dark {
-  --bg: #0b0e14;
-  --fg: #e8eaed;
-  --card: #151921;
-  --card-fg: #e8eaed;
-  --popover: #151921;
-  --popover-fg: #e8eaed;
-  --primary: #818cf8;
-  --primary-fg: #0f1117;
-  --secondary: #1e2433;
-  --secondary-fg: #cbd5e1;
-  --muted: #1e2433;
-  --muted-fg: #94a3b8;
-  --accent: #1e2433;
-  --accent-fg: #cbd5e1;
-  --destructive: #f87171;
-  --destructive-fg: #0f1117;
-  --border-c: #1e293b;
-  --input-c: #1e293b;
-  --ring-c: #818cf8;
-  --success: #34d399;
-  --warning: #fbbf24;
+  --color-background: #0b0e14;
+  --color-foreground: #e8eaed;
+  --color-card: #151921;
+  --color-card-foreground: #e8eaed;
+  --color-popover: #151921;
+  --color-popover-foreground: #e8eaed;
+  --color-primary: #818cf8;
+  --color-primary-foreground: #0f1117;
+  --color-secondary: #1e2433;
+  --color-secondary-foreground: #cbd5e1;
+  --color-muted: #1e2433;
+  --color-muted-foreground: #94a3b8;
+  --color-accent: #1e2433;
+  --color-accent-foreground: #cbd5e1;
+  --color-destructive: #f87171;
+  --color-destructive-foreground: #0f1117;
+  --color-border: #1e293b;
+  --color-input: #1e293b;
+  --color-ring: #818cf8;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
 }
 
 * {
-  border-color: var(--border-c);
+  border-color: var(--color-border);
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--fg);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 @utility text-balance {
   text-wrap: balance;
-}
-
-/* Smooth theme transitions */
-body {
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
