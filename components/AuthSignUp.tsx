@@ -37,47 +37,14 @@ export default function AuthSignUp() {
     setLoading(false);
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px 16px',
-    marginBottom: '16px',
-    borderRadius: '12px',
-    border: '1px solid rgba(0, 0, 0, 0.1)',
-    fontSize: '1rem',
-    outline: 'none',
-    transition: 'all 0.2s ease',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    backdropFilter: 'blur(4px)',
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    borderRadius: '12px',
-    border: 'none',
-    background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-    color: 'white',
-    fontSize: '1rem',
-    fontWeight: '600',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-    boxShadow: '0 4px 15px rgba(99, 102, 241, 0.3)',
-    marginTop: '8px'
-  };
-
   if (success) {
     return (
-      <div style={{ 
-        padding: '24px', 
-        background: 'rgba(34, 197, 94, 0.1)', 
-        borderLeft: '4px solid #22c55e', 
-        borderRadius: '12px', 
-        color: '#15803d',
-        textAlign: 'center'
-      }}>
-        <div style={{ fontSize: '2rem', marginBottom: '12px' }}>✉️</div>
-        <p style={{ fontWeight: '600', marginBottom: '8px' }}>Registration Successful!</p>
-        <p style={{ fontSize: '0.9rem', opacity: 0.9 }}>
+      <div className="p-6 bg-success/10 border-l-4 border-success rounded-xl text-center">
+        <svg className="w-10 h-10 text-success mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <p className="font-semibold text-success mb-1">Registration Successful!</p>
+        <p className="text-sm text-muted-foreground">
           Please check your email for the verification link to activate your account.
         </p>
       </div>
@@ -85,24 +52,16 @@ export default function AuthSignUp() {
   }
 
   return (
-    <div style={{ padding: '0 10px' }}>
-      <form onSubmit={handleSignUp}>
+    <div>
+      <form onSubmit={handleSignUp} className="flex flex-col gap-1">
         {error && (
-          <div style={{ 
-            padding: '12px', 
-            background: 'rgba(239, 68, 68, 0.1)', 
-            borderLeft: '4px solid #ef4444', 
-            borderRadius: '8px', 
-            color: '#b91c1c', 
-            marginBottom: '20px',
-            fontSize: '0.9rem' 
-          }}>
+          <div className="p-3 bg-destructive/10 border-l-4 border-destructive rounded-lg text-destructive text-sm mb-4">
             {error}
           </div>
         )}
 
-        <div style={{ marginBottom: '4px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
+        <div className="mb-1">
+          <label className="text-sm font-medium text-muted-foreground block mb-1.5">
             Email Address
           </label>
           <input
@@ -111,20 +70,12 @@ export default function AuthSignUp() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
+            className="w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all placeholder:text-muted-foreground/50"
           />
         </div>
 
-        <div style={{ marginBottom: '20px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
+        <div className="mb-5">
+          <label className="text-sm font-medium text-muted-foreground block mb-1.5">
             Password
           </label>
           <input
@@ -133,34 +84,14 @@ export default function AuthSignUp() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
+            className="w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all placeholder:text-muted-foreground/50"
           />
         </div>
 
-        <button 
-          type="submit" 
-          disabled={loading} 
-          style={buttonStyle}
-          onMouseOver={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(99, 102, 241, 0.4)';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(99, 102, 241, 0.3)';
-            }
-          }}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-3 rounded-xl border-none bg-primary text-primary-foreground text-sm font-semibold cursor-pointer shadow-lg shadow-primary/20 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
         >
           {loading ? 'Creating Account...' : 'Create Account'}
         </button>

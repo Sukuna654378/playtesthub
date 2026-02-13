@@ -6,6 +6,36 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { useUser } from '@/lib/hooks/useUser';
 
+const features = [
+    {
+        icon: (
+            <svg className="w-6 h-6 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+        ),
+        title: 'Project Management',
+        desc: 'Organize games and builds in one hub. Track versions effortlessly.',
+    },
+    {
+        icon: (
+            <svg className="w-6 h-6 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+        ),
+        title: 'Tester Invitations',
+        desc: 'Secure tokens for testers. Join and provide feedback instantly.',
+    },
+    {
+        icon: (
+            <svg className="w-6 h-6 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+        ),
+        title: 'Phi-3 AI Insights',
+        desc: 'Automated feedback summaries and bug identification powered by Phi-3 Mini.',
+    },
+];
+
 export default function LandingPage() {
     const { user, loading } = useUser();
     const router = useRouter();
@@ -18,165 +48,52 @@ export default function LandingPage() {
 
     return (
         <Layout>
-            <div style={{ 
-                textAlign: 'center', 
-                padding: '6rem 2rem',
-                minHeight: '80vh',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                background: 'radial-gradient(circle at top, rgba(102, 126, 234, 0.05) 0%, transparent 50%)'
-            }}>
-                <h1 style={{
-                    fontSize: 'clamp(2.5rem, 8vw, 4.5rem)',
-                    fontWeight: '800',
-                    lineHeight: '1.1',
-                    marginBottom: '1.5rem',
-                    background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                    letterSpacing: '-0.02em'
-                }}>
-                    Elevate Your Game <br /> With AI Playtesting
+            <div className="flex flex-col items-center justify-center min-h-[80vh] py-24 px-4 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-8">
+                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                    AI-Powered Playtesting
+                </div>
+
+                <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6 text-balance text-foreground">
+                    Elevate Your Game
+                    <br />
+                    <span className="text-primary">With AI Playtesting</span>
                 </h1>
 
-                <p style={{
-                    fontSize: '1.25rem',
-                    color: '#4b5563',
-                    marginBottom: '3.5rem',
-                    maxWidth: '700px',
-                    lineHeight: '1.6',
-                    fontWeight: '400'
-                }}>
-                    The centralized hub for game developers to collect feedback, 
+                <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-12 leading-relaxed">
+                    The centralized hub for game developers to collect feedback,
                     track testing sessions, and extract actionable insights using Phi-3 Mini.
                 </p>
 
-                <div style={{
-                    display: 'flex',
-                    gap: '1.5rem',
-                    justifyContent: 'center',
-                    flexWrap: 'wrap'
-                }}>
+                <div className="flex flex-wrap justify-center gap-4">
                     <Link
                         href="/auth"
-                        style={{
-                            background: '#1f2937',
-                            color: 'white',
-                            padding: '1.25rem 2.5rem',
-                            borderRadius: '12px',
-                            textDecoration: 'none',
-                            fontSize: '1.125rem',
-                            fontWeight: '600',
-                            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
-                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                            display: 'inline-block'
-                        }}
-                        onMouseOver={(e) => {
-                            e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)';
-                            e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)';
-                        }}
-                        onMouseOut={(e) => {
-                            e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                            e.currentTarget.style.boxShadow = '0 10px 25px -5px rgba(0,0,0,0.1)';
-                        }}
+                        className="bg-foreground text-background px-8 py-4 rounded-xl text-lg font-semibold shadow-lg hover:-translate-y-1 hover:shadow-xl transition-all duration-300"
                     >
                         Get Started Free
                     </Link>
-
                     <a
                         href="#features"
-                        style={{
-                            background: 'rgba(255, 255, 255, 0.8)',
-                            backdropFilter: 'blur(8px)',
-                            color: '#374151',
-                            border: '1px solid #e5e7eb',
-                            padding: '1.25rem 2.5rem',
-                            borderRadius: '12px',
-                            textDecoration: 'none',
-                            fontSize: '1.125rem',
-                            fontWeight: '600',
-                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                            display: 'inline-block'
-                        }}
-                        onMouseOver={(e) => {
-                            e.currentTarget.style.background = 'white';
-                            e.currentTarget.style.borderColor = '#d1d5db';
-                            e.currentTarget.style.transform = 'translateY(-2px)';
-                        }}
-                        onMouseOut={(e) => {
-                            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.8)';
-                            e.currentTarget.style.borderColor = '#e5e7eb';
-                            e.currentTarget.style.transform = 'translateY(0)';
-                        }}
+                        className="bg-card text-foreground border border-border px-8 py-4 rounded-xl text-lg font-semibold hover:bg-secondary hover:-translate-y-0.5 transition-all duration-300"
                     >
                         Explore Features
                     </a>
                 </div>
 
-                <div id="features" style={{ marginTop: '8rem', width: '100%' }}>
-                    <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                        gap: '2.5rem',
-                        textAlign: 'left'
-                    }}>
-                        {[
-                            {
-                                icon: '🎮',
-                                title: 'Project Management',
-                                desc: 'Organize games and builds in one hub. Track versions effortlessly.',
-                                gradient: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)'
-                            },
-                            {
-                                icon: '👥',
-                                title: 'Tester Invitations',
-                                desc: 'Secure tokens for testers. Join and provide feedback instantly.',
-                                gradient: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)'
-                            },
-                            {
-                                icon: '🤖',
-                                title: 'Phi-3 AI Insights',
-                                desc: 'Automated feedback summaries and bug identification powered by Phi-3 Mini.',
-                                gradient: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)'
-                            }
-                        ].map((feature, i) => (
-                            <div key={i} style={{
-                                padding: '2.5rem',
-                                background: 'white',
-                                borderRadius: '24px',
-                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
-                                border: '1px solid #f3f4f6',
-                                transition: 'all 0.3s ease'
-                            }}
-                            onMouseOver={(e) => {
-                                e.currentTarget.style.transform = 'translateY(-8px)';
-                                e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)';
-                            }}
-                            onMouseOut={(e) => {
-                                e.currentTarget.style.transform = 'translateY(0)';
-                                e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.05)';
-                            }}>
-                                <div style={{ 
-                                    fontSize: '2rem', 
-                                    marginBottom: '1.5rem',
-                                    width: '60px',
-                                    height: '60px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '16px',
-                                    background: feature.gradient,
-                                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)'
-                                }}>
+                <div id="features" className="mt-32 w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {features.map((feature, i) => (
+                            <div
+                                key={i}
+                                className="group p-8 bg-card rounded-2xl border border-border hover:border-primary/30 shadow-sm hover:shadow-lg hover:-translate-y-2 transition-all duration-300"
+                            >
+                                <div className="w-14 h-14 flex items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/20 mb-6">
                                     {feature.icon}
                                 </div>
-                                <h3 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '1rem', color: '#111827' }}>
+                                <h3 className="text-xl font-bold text-card-foreground mb-3">
                                     {feature.title}
                                 </h3>
-                                <p style={{ color: '#6b7280', fontSize: '1.05rem', lineHeight: '1.6' }}>
+                                <p className="text-muted-foreground leading-relaxed">
                                     {feature.desc}
                                 </p>
                             </div>

@@ -20,62 +20,35 @@ export default function AuthVerifyNotice({ email }: { email: string }) {
       } else {
         setMsg('Failed to resend. Please try again.');
       }
-    } catch (e) {
+    } catch {
       setMsg('Error connecting to server.');
     } finally {
       setLoading(false);
     }
   };
 
-  const buttonStyle: React.CSSProperties = {
-    background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-    color: 'white',
-    border: 'none',
-    padding: '8px 16px',
-    borderRadius: '10px',
-    fontSize: '0.9rem',
-    fontWeight: '600',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.2s ease',
-    boxShadow: '0 4px 10px rgba(245, 158, 11, 0.2)',
-  };
-
   return (
-    <div style={{ 
-      background: 'rgba(245, 158, 11, 0.05)', 
-      border: '1px solid rgba(245, 158, 11, 0.2)', 
-      padding: '24px', 
-      borderRadius: '16px',
-      textAlign: 'center',
-      backdropFilter: 'blur(8px)'
-    }}>
-      <div style={{ fontSize: '2rem', marginBottom: '16px' }}>🔑</div>
-      <p style={{ color: '#92400e', fontWeight: '500', marginBottom: '16px' }}>
-        Please verify your email address <br/>
-        <strong style={{ color: '#451a03' }}>{email}</strong>
+    <div className="bg-warning/5 border border-warning/20 p-6 rounded-2xl text-center backdrop-blur-sm">
+      <svg className="w-10 h-10 text-warning mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+      </svg>
+      <p className="text-amber-800 dark:text-amber-300 font-medium mb-4">
+        Please verify your email address <br />
+        <strong className="text-amber-900 dark:text-amber-200">{email}</strong>
       </p>
-      
-      <button 
-        onClick={handleResend} 
+
+      <button
+        onClick={handleResend}
         disabled={loading}
-        style={buttonStyle}
-        onMouseOver={(e) => {
-          if (!loading) e.currentTarget.style.transform = 'translateY(-1px)';
-        }}
-        onMouseOut={(e) => {
-          if (!loading) e.currentTarget.style.transform = 'translateY(0)';
-        }}
+        className="bg-warning text-white border-none px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer shadow-lg shadow-warning/20 hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? 'Sending...' : 'Resend Verification Link'}
       </button>
 
       {msg && (
-        <p style={{ 
-          marginTop: '16px', 
-          fontSize: '0.85rem', 
-          color: msg.includes('resent') ? '#15803d' : '#b91c1c',
-          fontWeight: '500'
-        }}>
+        <p className={`mt-4 text-sm font-medium ${
+          msg.includes('resent') ? 'text-success' : 'text-destructive'
+        }`}>
           {msg}
         </p>
       )}

@@ -70,10 +70,12 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
         }
     };
 
+    const inputClasses = "w-full px-4 py-3 border border-input bg-background text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all";
+
     return (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                <label className="block mb-1.5 font-medium text-sm text-foreground">
                     Session Title *
                 </label>
                 <input
@@ -82,69 +84,43 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
                     onChange={(e) => setTitle(e.target.value)}
                     required
                     placeholder="e.g., Alpha Testing Round 1"
-                    style={{
-                        width: '100%',
-                        padding: '0.5rem',
-                        border: '1px solid #ddd',
-                        borderRadius: '4px',
-                        fontSize: '1rem'
-                    }}
+                    className={`${inputClasses} placeholder:text-muted-foreground/50`}
                 />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                    <label className="block mb-1.5 font-medium text-sm text-foreground">
                         Start Time
                     </label>
                     <input
                         type="datetime-local"
                         value={startTime}
                         onChange={(e) => setStartTime(e.target.value)}
-                        style={{
-                            width: '100%',
-                            padding: '0.5rem',
-                            border: '1px solid #ddd',
-                            borderRadius: '4px',
-                            fontSize: '1rem'
-                        }}
+                        className={inputClasses}
                     />
                 </div>
-
                 <div>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                    <label className="block mb-1.5 font-medium text-sm text-foreground">
                         End Time
                     </label>
                     <input
                         type="datetime-local"
                         value={endTime}
                         onChange={(e) => setEndTime(e.target.value)}
-                        style={{
-                            width: '100%',
-                            padding: '0.5rem',
-                            border: '1px solid #ddd',
-                            borderRadius: '4px',
-                            fontSize: '1rem'
-                        }}
+                        className={inputClasses}
                     />
                 </div>
             </div>
 
             <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                <label className="block mb-1.5 font-medium text-sm text-foreground">
                     Linked Build
                 </label>
                 <select
                     value={selectedBuildId}
                     onChange={(e) => setSelectedBuildId(e.target.value)}
-                    style={{
-                        width: '100%',
-                        padding: '0.5rem',
-                        border: '1px solid #ddd',
-                        borderRadius: '4px',
-                        fontSize: '1rem',
-                        background: 'white'
-                    }}
+                    className={inputClasses}
                 >
                     <option value="">No build linked</option>
                     {builds.map((build) => (
@@ -154,14 +130,14 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
                     ))}
                 </select>
                 {builds.length === 0 && (
-                    <p style={{ fontSize: '0.8rem', color: '#666', marginTop: '0.4rem' }}>
+                    <p className="text-xs text-muted-foreground mt-1.5">
                         No builds available. Create a build first to link it to this session.
                     </p>
                 )}
             </div>
 
             {error && (
-                <div style={{ padding: '0.75rem', background: '#fee', border: '1px solid #fcc', borderRadius: '4px', color: '#c00' }}>
+                <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
                     {error}
                 </div>
             )}
@@ -169,17 +145,7 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
             <button
                 type="submit"
                 disabled={loading}
-                style={{
-                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.75rem 1.5rem',
-                    borderRadius: '4px',
-                    fontSize: '1rem',
-                    fontWeight: '500',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    opacity: loading ? 0.6 : 1
-                }}
+                className="bg-primary text-primary-foreground border-none py-3 px-6 rounded-xl text-sm font-semibold cursor-pointer shadow-lg shadow-primary/20 hover:-translate-y-0.5 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
             >
                 {loading ? 'Creating...' : 'Create Session'}
             </button>

@@ -18,78 +18,42 @@ export default function Layout({ children }: LayoutProps) {
     };
 
     return (
-        <div style={{ 
-            minHeight: '100vh', 
-            display: 'flex', 
-            flexDirection: 'column',
-            backgroundColor: '#f9fafb',
-            color: '#111827',
-            fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
-        }}>
-            <header style={{
-                background: 'rgba(255, 255, 255, 0.8)',
-                backdropFilter: 'blur(12px)',
-                borderBottom: '1px solid #e5e7eb',
-                position: 'sticky',
-                top: 0,
-                zIndex: 50,
-                padding: '1rem 2rem',
-            }}>
-                <nav style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    maxWidth: '1200px',
-                    margin: '0 auto'
-                }}>
-                    <Link href="/" style={{
-                        fontSize: '1.5rem',
-                        fontWeight: '800',
-                        textDecoration: 'none',
-                        background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                    }}>
+        <div className="min-h-screen flex flex-col bg-background text-foreground">
+            <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-xl border-b border-border">
+                <nav className="flex justify-between items-center max-w-7xl mx-auto px-6 py-4">
+                    <Link
+                        href="/"
+                        className="text-2xl font-extrabold tracking-tight text-primary hover:opacity-80 transition-opacity"
+                    >
                         PlayTestHub
                     </Link>
-                    <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
+                    <div className="flex items-center gap-6">
                         {user ? (
                             <>
-                                <Link href="/dashboard" style={{ 
-                                    color: '#4b5563', 
-                                    textDecoration: 'none',
-                                    fontWeight: '500',
-                                    fontSize: '0.95rem'
-                                }}>
+                                <Link
+                                    href="/dashboard"
+                                    className="text-muted-foreground hover:text-foreground font-medium text-sm transition-colors"
+                                >
                                     Dashboard
+                                </Link>
+                                <Link
+                                    href="/settings"
+                                    className="text-muted-foreground hover:text-foreground font-medium text-sm transition-colors"
+                                >
+                                    Settings
                                 </Link>
                                 <button
                                     onClick={handleSignOut}
-                                    style={{
-                                        background: '#f3f4f6',
-                                        color: '#374151',
-                                        border: 'none',
-                                        padding: '0.6rem 1.25rem',
-                                        borderRadius: '8px',
-                                        cursor: 'pointer',
-                                        fontWeight: '600',
-                                        fontSize: '0.95rem',
-                                        transition: 'all 0.2s'
-                                    }}
-                                    onMouseOver={(e) => e.currentTarget.style.background = '#e5e7eb'}
-                                    onMouseOut={(e) => e.currentTarget.style.background = '#f3f4f6'}
+                                    className="bg-secondary hover:bg-secondary/80 text-secondary-foreground px-4 py-2 rounded-lg cursor-pointer font-semibold text-sm transition-colors"
                                 >
                                     Sign Out
                                 </button>
                             </>
                         ) : (
-                            <Link href="/auth" style={{ 
-                                color: '#6366f1', 
-                                textDecoration: 'none',
-                                fontWeight: '600',
-                                fontSize: '0.95rem'
-                            }}>
+                            <Link
+                                href="/auth"
+                                className="text-primary hover:text-primary/80 font-semibold text-sm transition-colors"
+                            >
                                 Sign In
                             </Link>
                         )}
@@ -97,21 +61,18 @@ export default function Layout({ children }: LayoutProps) {
                 </nav>
             </header>
 
-            <main style={{ flex: 1, padding: '2rem', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
+            <main className="flex-1 px-6 py-8 max-w-7xl mx-auto w-full">
                 {children}
             </main>
 
-            <footer style={{
-                background: 'white',
-                padding: '3rem 2rem',
-                textAlign: 'center',
-                color: '#6b7280',
-                borderTop: '1px solid #e5e7eb',
-                fontSize: '0.95rem'
-            }}>
-                <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-                    <p style={{ fontWeight: '500', marginBottom: '0.5rem' }}>&copy; 2026 PlayTestHub</p>
-                    <p>Built for developers. Powered by Phi-3 Mini.</p>
+            <footer className="bg-card border-t border-border py-8 px-6 text-center text-muted-foreground">
+                <div className="max-w-7xl mx-auto">
+                    <p className="font-medium text-sm">
+                        &copy; 2026 PlayTestHub
+                    </p>
+                    <p className="text-xs mt-1">
+                        Built for developers. Powered by Phi-3 Mini.
+                    </p>
                 </div>
             </footer>
         </div>

@@ -5,45 +5,38 @@ import Layout from '@/components/Layout';
 export default function AdminPage() {
     return (
         <Layout>
-            <div style={{ padding: '3rem 0' }}>
-                <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#111827', marginBottom: '1rem' }}>
+            <div className="py-8">
+                <h1 className="text-3xl md:text-4xl font-extrabold text-foreground tracking-tight mb-3">
                     SuperAdmin Dashboard
                 </h1>
-                <p style={{ color: '#6b7280', marginBottom: '2rem', fontSize: '1.1rem' }}>
-                    System-wide analytics and user management. This page is only accessible to users with the 'admin' role.
+                <p className="text-muted-foreground mb-8 text-lg">
+                    System-wide analytics and user management. This page is only accessible to users with the &apos;admin&apos; role.
                 </p>
-                
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                    gap: '2rem',
-                    marginTop: '2rem'
-                }}>
-                    <div style={cardStyle}>
-                        <h3>Users Tracking</h3>
-                        <p>Total Registered: --</p>
-                        <p>Active Today: --</p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                    <div className="p-8 bg-card rounded-2xl border border-border shadow-sm">
+                        <h3 className="text-lg font-bold text-card-foreground mb-4">Users Tracking</h3>
+                        <div className="flex flex-col gap-2 text-muted-foreground">
+                            <p>Total Registered: <span className="text-foreground font-semibold">--</span></p>
+                            <p>Active Today: <span className="text-foreground font-semibold">--</span></p>
+                        </div>
                     </div>
-                    <div style={cardStyle}>
-                        <h3>AI Usage</h3>
-                        <p>Phi-3 Requests: --</p>
-                        <p>Avg Latency: --</p>
+                    <div className="p-8 bg-card rounded-2xl border border-border shadow-sm">
+                        <h3 className="text-lg font-bold text-card-foreground mb-4">AI Usage</h3>
+                        <div className="flex flex-col gap-2 text-muted-foreground">
+                            <p>Phi-3 Requests: <span className="text-foreground font-semibold">--</span></p>
+                            <p>Avg Latency: <span className="text-foreground font-semibold">--</span></p>
+                        </div>
                     </div>
-                    <div style={cardStyle}>
-                        <h3>Project Stats</h3>
-                        <p>Total Projects: --</p>
-                        <p>Builds Uploaded: --</p>
+                    <div className="p-8 bg-card rounded-2xl border border-border shadow-sm">
+                        <h3 className="text-lg font-bold text-card-foreground mb-4">Project Stats</h3>
+                        <div className="flex flex-col gap-2 text-muted-foreground">
+                            <p>Total Projects: <span className="text-foreground font-semibold">--</span></p>
+                            <p>Builds Uploaded: <span className="text-foreground font-semibold">--</span></p>
+                        </div>
                     </div>
                 </div>
             </div>
         </Layout>
     );
 }
-
-const cardStyle: React.CSSProperties = {
-    padding: '2rem',
-    background: 'white',
-    borderRadius: '24px',
-    border: '1px solid #f3f4f6',
-    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)'
-};

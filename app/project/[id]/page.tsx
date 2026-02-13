@@ -2,7 +2,6 @@
 
 import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import Layout from '@/components/Layout';
 import SessionForm from '@/components/SessionForm';
 import BuildForm from '@/components/BuildForm';
@@ -81,7 +80,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             } else {
                 const errorData = await response.json().catch(() => ({}));
                 console.error('Error response from project API:', response.status, errorData);
-                // Don't alert here as it might be a temporary error during navigation
             }
         } catch (err) {
             console.error('Network error fetching project:', err);
@@ -116,10 +114,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
     const deleteSession = async (sessionId: string) => {
         if (!confirm('Are you sure you want to delete this session and its summaries?')) return;
-        
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
-            const response = await fetch(`/api/sessions/${sessionId}`, { 
+            const response = await fetch(`/api/sessions/${sessionId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${session?.access_token}`
@@ -140,10 +138,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
     const deleteBuild = async (buildId: string) => {
         if (!confirm('Are you sure you want to delete this build? Sessions linked to this build will also be deleted.')) return;
-        
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
-            const response = await fetch(`/api/builds?id=${buildId}`, { 
+            const response = await fetch(`/api/builds?id=${buildId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${session?.access_token}`
@@ -151,7 +149,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             });
             if (response.ok) {
                 setBuilds(builds.filter((b: Build) => b.id !== buildId));
-                // Refresh project to update sessions since CASCADE might have deleted some
                 fetchProject();
             } else {
                 const errorData = await response.json().catch(() => ({}));
@@ -164,10 +161,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
     const deleteProject = async () => {
         if (!confirm('Are you sure you want to delete this WHOLE project and ALL its data? This cannot be undone.')) return;
-        
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
-            const response = await fetch(`/api/projects/${id}`, { 
+            const response = await fetch(`/api/projects/${id}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${session?.access_token}`
@@ -190,7 +187,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/summaries/generate', {
                 method: 'POST',
-                headers: { 
+                headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${session?.access_token}`
                 },
@@ -221,8 +218,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     if (userLoading || loading) {
         return (
             <Layout>
-                <div style={{ textAlign: 'center', padding: '4rem' }}>
-                    <p style={{ fontSize: '1.25rem', color: '#6c757d' }}>Loading...</p>
+                <div className="text-center py-16">
+                    <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
+                    <p className="text-muted-foreground">Loading project...</p>
                 </div>
             </Layout>
         );
@@ -231,8 +229,8 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     if (!user || !project) {
         return (
             <Layout>
-                <div style={{ textAlign: 'center', padding: '4rem' }}>
-                    <p style={{ fontSize: '1.25rem', color: '#6c757d' }}>Project not found</p>
+                <div className="text-center py-16">
+                    <p className="text-muted-foreground text-lg">Project not found</p>
                 </div>
             </Layout>
         );
@@ -240,140 +238,89 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
     return (
         <Layout>
-            <div style={{ padding: '2rem 0' }}>
-                <div style={{ marginBottom: '3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="py-6">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-10">
                     <div>
-                        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '0.5rem', color: '#111827' }}>
+                        <h1 className="text-3xl md:text-4xl font-extrabold text-foreground tracking-tight mb-1">
                             {project.title}
                         </h1>
-                        <p style={{ color: '#6b7280', fontSize: '1.125rem' }}>
+                        <p className="text-muted-foreground text-lg">
                             {project.description || 'No description provided.'}
                         </p>
                     </div>
                     <button
                         onClick={deleteProject}
-                        style={{
-                            background: '#fee2e2',
-                            color: '#ef4444',
-                            border: 'none',
-                            padding: '0.6rem 1.2rem',
-                            borderRadius: '10px',
-                            fontSize: '0.9rem',
-                            fontWeight: '600',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.5rem'
-                        }}
+                        className="flex items-center gap-2 bg-destructive/10 text-destructive hover:bg-destructive/20 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer border-none transition-colors"
                     >
-                        🗑️ Delete Project
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Delete Project
                     </button>
                 </div>
 
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-                    gap: '2.5rem',
-                    marginBottom: '4rem'
-                }}>
+                {/* Builds + Sessions Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
                     {/* Builds Section */}
-                    <div style={{
-                        padding: '2rem',
-                        background: 'white',
-                        borderRadius: '24px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-                        border: '1px solid #f3f4f6'
-                    }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#111827' }}>
-                                Builds
-                            </h2>
+                    <div className="p-6 bg-card rounded-2xl border border-border shadow-sm">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-bold text-card-foreground">Builds</h2>
                             <button
                                 onClick={() => setShowBuildForm(!showBuildForm)}
-                                style={{
-                                    background: '#f3f4f6',
-                                    color: '#374151',
-                                    border: 'none',
-                                    padding: '0.4rem 0.8rem',
-                                    borderRadius: '8px',
-                                    fontSize: '0.85rem',
-                                    fontWeight: '600',
-                                    cursor: 'pointer'
-                                }}
+                                className="bg-secondary hover:bg-secondary/80 text-secondary-foreground px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer border-none transition-colors"
                             >
                                 {showBuildForm ? 'Cancel' : '+ Add Build'}
                             </button>
                         </div>
 
                         {showBuildForm && (
-                            <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '12px' }}>
-                                <BuildForm 
-                                    projectId={id} 
+                            <div className="mb-6 p-5 bg-muted rounded-xl">
+                                <BuildForm
+                                    projectId={id}
                                     onSuccess={(newBuild: Build) => {
                                         setBuilds([newBuild, ...builds]);
                                         setShowBuildForm(false);
-                                    }} 
+                                    }}
                                 />
                             </div>
                         )}
 
                         {builds.length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '2rem', color: '#6b7280' }}>
-                                <p>No builds yet.</p>
-                            </div>
+                            <p className="text-center py-8 text-muted-foreground text-sm">No builds yet.</p>
                         ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            <div className="flex flex-col gap-3">
                                 {builds.map((build: Build) => (
-                                    <div key={build.id} style={{
-                                        padding: '1.25rem',
-                                        border: '1px solid #f3f4f6',
-                                        borderRadius: '16px',
-                                        background: '#fff',
-                                        transition: 'all 0.2s'
-                                    }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                                <h3 style={{ fontWeight: '700', color: '#111827' }}>{build.version}</h3>
-                                                <button 
-                                                    onClick={() => deleteBuild(build.id)}
-                                                    style={{
-                                                        background: 'transparent',
-                                                        border: 'none',
-                                                        color: '#ef4444',
-                                                        cursor: 'pointer',
-                                                        fontSize: '0.9rem',
-                                                        opacity: 0.5,
-                                                        padding: '2px'
-                                                    }}
-                                                    title="Delete Build"
-                                                    onMouseOver={(e: any) => e.currentTarget.style.opacity = '1'}
-                                                    onMouseOut={(e: any) => e.currentTarget.style.opacity = '0.5'}
-                                                >
-                                                    🗑️
-                                                </button>
-                                            </div>
-                                            <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                                                {new Date(build.created_at).toLocaleDateString()}
-                                            </span>
+                                    <div key={build.id} className="p-4 border border-border rounded-xl bg-card hover:border-primary/20 transition-colors">
+                                        <div className="flex items-center gap-3">
+                                            <h3 className="font-bold text-card-foreground">{build.version}</h3>
+                                            <button
+                                                onClick={() => deleteBuild(build.id)}
+                                                className="text-destructive/50 hover:text-destructive bg-transparent border-none cursor-pointer p-0.5 transition-colors"
+                                                title="Delete Build"
+                                            >
+                                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <span className="text-xs text-muted-foreground">
+                                            {new Date(build.created_at).toLocaleDateString()}
+                                        </span>
                                         {build.notes && (
-                                            <p style={{ fontSize: '0.875rem', color: '#4b5563', marginTop: '0.5rem' }}>
-                                                {build.notes}
-                                            </p>
+                                            <p className="text-sm text-muted-foreground mt-2">{build.notes}</p>
                                         )}
                                         {build.download_url && (
-                                            <a 
-                                                href={build.download_url} 
-                                                target="_blank" 
+                                            <a
+                                                href={build.download_url}
+                                                target="_blank"
                                                 rel="noopener noreferrer"
-                                                style={{ 
-                                                    display: 'inline-block', 
-                                                    marginTop: '0.75rem', 
-                                                    fontSize: '0.85rem', 
-                                                    color: '#6366f1',
-                                                    textDecoration: 'none',
-                                                    fontWeight: '600'
-                                                }}
+                                                className="inline-flex items-center gap-1.5 mt-3 text-sm text-primary no-underline font-semibold hover:text-primary/80 transition-colors"
                                             >
-                                                📥 Download Build
+                                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                                </svg>
+                                                Download Build
                                             </a>
                                         )}
                                     </div>
@@ -383,41 +330,19 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     </div>
 
                     {/* Test Sessions Section */}
-                    <div style={{
-                        padding: '2rem',
-                        background: 'white',
-                        borderRadius: '24px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-                        border: '1px solid #f3f4f6'
-                    }}>
-                        <div style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            marginBottom: '1.5rem'
-                        }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#111827' }}>
-                                Test Sessions
-                            </h2>
+                    <div className="p-6 bg-card rounded-2xl border border-border shadow-sm">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-bold text-card-foreground">Test Sessions</h2>
                             <button
                                 onClick={() => setShowSessionForm(!showSessionForm)}
-                                style={{
-                                    background: '#111827',
-                                    color: 'white',
-                                    border: 'none',
-                                    padding: '0.4rem 0.8rem',
-                                    borderRadius: '8px',
-                                    fontSize: '0.85rem',
-                                    fontWeight: '600',
-                                    cursor: 'pointer'
-                                }}
+                                className="bg-foreground text-background hover:opacity-90 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer border-none transition-opacity"
                             >
                                 {showSessionForm ? 'Cancel' : '+ New Session'}
                             </button>
                         </div>
 
                         {showSessionForm && (
-                            <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '12px' }}>
+                            <div className="mb-6 p-5 bg-muted rounded-xl">
                                 <SessionForm
                                     projectId={id}
                                     onSuccess={(data: any) => {
@@ -429,97 +354,53 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         )}
 
                         {sessions.length === 0 ? (
-                            <p style={{ color: '#6b7280', textAlign: 'center', padding: '2rem' }}>No test sessions yet.</p>
+                            <p className="text-center py-8 text-muted-foreground text-sm">No test sessions yet.</p>
                         ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            <div className="flex flex-col gap-3">
                                 {sessions.map((session: Session) => (
-                                    <div
-                                        key={session.id}
-                                        style={{
-                                            padding: '1.25rem',
-                                            border: '1px solid #f3f4f6',
-                                            borderRadius: '16px',
-                                            position: 'relative'
-                                        }}
-                                    >
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                    <div key={session.id} className="p-4 border border-border rounded-xl relative">
+                                        <div className="flex justify-between items-start">
                                             <div>
-                                                <h3 style={{ fontWeight: '700', color: '#111827', marginBottom: '0.25rem' }}>
-                                                    {session.title}
-                                                </h3>
-                                                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '1rem' }}>
-                                                    <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
+                                                <h3 className="font-bold text-card-foreground mb-1">{session.title}</h3>
+                                                <div className="flex flex-wrap gap-2 items-center mb-3">
+                                                    <span className="text-xs text-muted-foreground">
                                                         Created: {new Date(session.created_at).toLocaleDateString()}
                                                     </span>
                                                     {session.build_id && (
-                                                        <span style={{
-                                                            fontSize: '0.7rem',
-                                                            background: '#f3f4f6',
-                                                            color: '#374151',
-                                                            padding: '0.1rem 0.4rem',
-                                                            borderRadius: '4px',
-                                                            fontWeight: '600'
-                                                        }}>
-                                                            📦 {builds.find(b => b.id === session.build_id)?.version || 'Linked Build'}
+                                                        <span className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded font-semibold">
+                                                            {builds.find(b => b.id === session.build_id)?.version || 'Linked Build'}
                                                         </span>
                                                     )}
                                                 </div>
                                             </div>
-                                            <button 
+                                            <button
                                                 onClick={() => deleteSession(session.id)}
-                                                style={{
-                                                    background: 'transparent',
-                                                    color: '#ef4444',
-                                                    border: 'none',
-                                                    padding: '0.25rem',
-                                                    cursor: 'pointer',
-                                                    fontSize: '1.1rem',
-                                                    opacity: 0.6
-                                                }}
+                                                className="text-destructive/50 hover:text-destructive bg-transparent border-none cursor-pointer p-0.5 transition-colors"
                                                 title="Delete Session"
-                                                onMouseOver={(e: any) => e.currentTarget.style.opacity = '1'}
-                                                onMouseOut={(e: any) => e.currentTarget.style.opacity = '0.6'}
                                             >
-                                                🗑️
+                                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
                                             </button>
                                         </div>
 
-                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                        <div className="flex gap-2">
                                             <button
                                                 onClick={() => copyToken(session.token)}
-                                                style={{
-                                                    background: copiedToken === session.token ? '#10b981' : '#6366f1',
-                                                    color: 'white',
-                                                    border: 'none',
-                                                    padding: '0.5rem 1rem',
-                                                    borderRadius: '8px',
-                                                    fontSize: '0.85rem',
-                                                    fontWeight: '600',
-                                                    cursor: 'pointer',
-                                                    flex: 1,
-                                                    transition: 'all 0.2s'
-                                                }}
+                                                className={`flex-1 px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer border-none transition-all text-primary-foreground ${
+                                                    copiedToken === session.token
+                                                        ? 'bg-success'
+                                                        : 'bg-primary hover:bg-primary/90'
+                                                }`}
                                             >
-                                                {copiedToken === session.token ? '✓ Copied!' : '🔗 Join Link'}
+                                                {copiedToken === session.token ? 'Copied!' : 'Join Link'}
                                             </button>
                                             <button
                                                 onClick={() => generateAIReport(session.id)}
                                                 disabled={generatingSummary}
-                                                style={{
-                                                    background: 'white',
-                                                    color: '#6366f1',
-                                                    border: '1px solid #6366f1',
-                                                    padding: '0.5rem 1rem',
-                                                    borderRadius: '8px',
-                                                    fontSize: '0.85rem',
-                                                    fontWeight: '600',
-                                                    cursor: generatingSummary ? 'not-allowed' : 'pointer',
-                                                    flex: 1,
-                                                    transition: 'all 0.2s',
-                                                    opacity: generatingSummary ? 0.6 : 1
-                                                }}
+                                                className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer border border-primary text-primary bg-transparent hover:bg-primary/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                             >
-                                                {generatingSummary ? '⏳...' : '🤖 AI Report'}
+                                                {generatingSummary ? 'Generating...' : 'AI Report'}
                                             </button>
                                         </div>
                                     </div>
@@ -531,24 +412,18 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
                 {/* Summaries Section */}
                 {summaries.length > 0 && (
-                    <div style={{ marginTop: '4rem' }}>
-                        <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '1.5rem', color: '#111827' }}>
+                    <div className="mt-12">
+                        <h2 className="text-2xl md:text-3xl font-extrabold text-foreground mb-6 tracking-tight">
                             Recent AI Insights
                         </h2>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+                        <div className="flex flex-col gap-6">
                             {summaries.map((summary: Summary) => (
-                                <div key={summary.id} style={{
-                                    padding: '2.5rem',
-                                    background: 'white',
-                                    borderRadius: '24px',
-                                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-                                    border: '1px solid #f3f4f6'
-                                }}>
-                                    <div style={{ marginBottom: '1.5rem' }}>
-                                        <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '0.5rem' }}>
-                                            Session ID: {summary.session_id} • {new Date(summary.created_at).toLocaleString()}
+                                <div key={summary.id} className="p-8 bg-card rounded-2xl border border-border shadow-sm">
+                                    <div className="mb-6">
+                                        <div className="text-xs text-muted-foreground mb-2">
+                                            Session ID: {summary.session_id} &bull; {new Date(summary.created_at).toLocaleString()}
                                         </div>
-                                        <h3 style={{ fontSize: '1.25rem', fontWeight: '700', marginBottom: '0.75rem', color: '#6366f1' }}>
+                                        <h3 className="text-lg font-bold text-primary mb-3">
                                             Executive Summary
                                         </h3>
                                         {(() => {
@@ -556,27 +431,27 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                                 const parsed = JSON.parse(summary.summary_text);
                                                 if (parsed.summary) {
                                                     return (
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
+                                                        <div className="flex flex-col gap-2">
+                                                            <p className="text-foreground leading-relaxed">
                                                                 <strong>Health:</strong> {parsed.summary.health}
                                                             </p>
-                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
+                                                            <p className="text-foreground leading-relaxed">
                                                                 <strong>Blocker:</strong> {parsed.summary.biggest_issue}
                                                             </p>
-                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
+                                                            <p className="text-foreground leading-relaxed">
                                                                 <strong>Stability:</strong> {parsed.summary.stability}
                                                             </p>
                                                         </div>
                                                     );
                                                 }
                                                 return (
-                                                    <p style={{ color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap', fontSize: '1.05rem' }}>
+                                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap">
                                                         {summary.summary_text}
                                                     </p>
                                                 );
-                                            } catch (e) {
+                                            } catch {
                                                 return (
-                                                    <p style={{ color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap', fontSize: '1.05rem' }}>
+                                                    <p className="text-foreground leading-relaxed whitespace-pre-wrap">
                                                         {summary.summary_text}
                                                     </p>
                                                 );
@@ -584,29 +459,39 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                         })()}
                                     </div>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
-                                        <div style={{ background: '#fef2f2', padding: '1.5rem', borderRadius: '16px' }}>
-                                            <h4 style={{ fontSize: '1.1rem', fontWeight: '700', marginBottom: '1rem', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                🚩 Top Bugs
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="bg-destructive/5 p-6 rounded-xl">
+                                            <h4 className="text-base font-bold mb-4 text-destructive flex items-center gap-2">
+                                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                                </svg>
+                                                Top Bugs
                                             </h4>
-                                            <ul style={{ paddingLeft: '1.25rem', color: '#4b5563', margin: 0 }}>
+                                            <ul className="pl-5 text-muted-foreground m-0 flex flex-col gap-2">
                                                 {summary.top_bugs.map((bug: any, i: number) => (
-                                                    <li key={i} style={{ marginBottom: '0.5rem' }}>
-                                                        <strong>{bug.bug}</strong> <span style={{fontSize: '0.8rem', opacity: 0.8}}>[{bug.severity}]</span>
-                                                        {bug.repro_steps && <div style={{fontSize: '0.8rem', fontStyle: 'italic', marginTop: '0.2rem'}}>Repro: {bug.repro_steps}</div>}
+                                                    <li key={i}>
+                                                        <strong className="text-foreground">{bug.bug}</strong>{' '}
+                                                        <span className="text-xs opacity-70">[{bug.severity}]</span>
+                                                        {bug.repro_steps && (
+                                                            <div className="text-xs italic mt-0.5">Repro: {bug.repro_steps}</div>
+                                                        )}
                                                     </li>
                                                 ))}
                                                 {summary.top_bugs.length === 0 && <li>No bugs reported.</li>}
                                             </ul>
                                         </div>
-                                        <div style={{ background: '#f0fdf4', padding: '1.5rem', borderRadius: '16px' }}>
-                                            <h4 style={{ fontSize: '1.1rem', fontWeight: '700', marginBottom: '1rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                ✅ Action Items
+                                        <div className="bg-success/5 p-6 rounded-xl">
+                                            <h4 className="text-base font-bold mb-4 text-success flex items-center gap-2">
+                                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                Action Items
                                             </h4>
-                                            <ul style={{ paddingLeft: '1.25rem', color: '#4b5563', margin: 0 }}>
+                                            <ul className="pl-5 text-muted-foreground m-0 flex flex-col gap-2">
                                                 {summary.action_items.map((item: any, i: number) => (
-                                                    <li key={i} style={{ marginBottom: '0.5rem' }}>
-                                                        <strong>{item.priority}:</strong> {item.task || item.item}
+                                                    <li key={i}>
+                                                        <strong className="text-foreground">{item.priority}:</strong>{' '}
+                                                        {item.task || item.item}
                                                     </li>
                                                 ))}
                                             </ul>

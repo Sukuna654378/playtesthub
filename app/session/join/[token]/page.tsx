@@ -40,7 +40,7 @@ export default function SessionJoinPage({ params }: { params: Promise<{ token: s
                 const data = await response.json();
                 throw new Error(data.error || 'Invalid or expired session link');
             }
-            
+
             const data = await response.json();
             setSession(data.session);
         } catch (err: any) {
@@ -53,8 +53,9 @@ export default function SessionJoinPage({ params }: { params: Promise<{ token: s
     if (loading) {
         return (
             <Layout>
-                <div style={{ textAlign: 'center', padding: '4rem' }}>
-                    <p style={{ fontSize: '1.25rem', color: '#6c757d' }}>Loading session...</p>
+                <div className="text-center py-16">
+                    <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
+                    <p className="text-muted-foreground">Loading session...</p>
                 </div>
             </Layout>
         );
@@ -63,16 +64,16 @@ export default function SessionJoinPage({ params }: { params: Promise<{ token: s
     if (error || !session) {
         return (
             <Layout>
-                <div style={{
-                    textAlign: 'center',
-                    padding: '4rem',
-                    maxWidth: '600px',
-                    margin: '0 auto'
-                }}>
-                    <h1 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '1rem', color: '#c00' }}>
+                <div className="text-center py-16 max-w-lg mx-auto">
+                    <div className="w-16 h-16 bg-destructive/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <svg className="w-8 h-8 text-destructive" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                        </svg>
+                    </div>
+                    <h1 className="text-2xl font-bold text-foreground mb-3">
                         Invalid Session
                     </h1>
-                    <p style={{ fontSize: '1.125rem', color: '#6c757d' }}>
+                    <p className="text-muted-foreground">
                         {error || 'This session link is invalid or has expired.'}
                     </p>
                 </div>
@@ -82,52 +83,42 @@ export default function SessionJoinPage({ params }: { params: Promise<{ token: s
 
     return (
         <Layout>
-            <div style={{ maxWidth: '800px', margin: '2rem auto' }}>
-                <div style={{
-                    padding: '2rem',
-                    background: 'white',
-                    borderRadius: '8px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                    marginBottom: '2rem'
-                }}>
-                    <h1 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '1rem' }}>
+            <div className="max-w-3xl mx-auto py-8">
+                <div className="p-8 bg-card rounded-2xl border border-border shadow-sm mb-8">
+                    <h1 className="text-2xl font-extrabold text-card-foreground mb-3 tracking-tight">
                         {session.title}
                     </h1>
-
-                    <p style={{ fontSize: '1.125rem', color: '#6c757d', marginBottom: '1.5rem' }}>
+                    <p className="text-muted-foreground mb-6">
                         Welcome to this playtest session! Please download the game, play it, and share your feedback below.
                     </p>
 
                     {session.start_time && (
-                        <div style={{ marginBottom: '1rem' }}>
-                            <strong>Session Period:</strong>
-                            <p style={{ color: '#6c757d' }}>
+                        <div className="mb-4">
+                            <span className="text-sm font-semibold text-foreground">Session Period:</span>
+                            <p className="text-sm text-muted-foreground">
                                 {new Date(session.start_time).toLocaleDateString()}
                                 {session.end_time && ` - ${new Date(session.end_time).toLocaleDateString()}`}
                             </p>
                         </div>
                     )}
 
-                    <div style={{
-                        padding: '1.5rem',
-                        background: 'linear-gradient(135deg, #667eea15 0%, #764ba215 100%)',
-                        borderRadius: '24px',
-                        border: '1px solid #667eea30',
-                        marginTop: '1.5rem'
-                    }}>
-                        <h3 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '0.75rem', color: '#111827' }}>
-                            📥 Download Game Build
+                    <div className="p-6 bg-primary/5 rounded-2xl border border-primary/20 mt-6">
+                        <h3 className="text-lg font-bold text-card-foreground mb-3 flex items-center gap-2">
+                            <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download Game Build
                         </h3>
-                        
+
                         {session.builds ? (
                             <>
-                                <div style={{ marginBottom: '1.25rem' }}>
-                                    <p style={{ fontWeight: '700', color: '#4f46e5', marginBottom: '0.25rem' }}>
+                                <div className="mb-4">
+                                    <p className="font-bold text-primary text-sm mb-1">
                                         Version: {session.builds.version}
                                     </p>
                                     {session.builds.notes && (
-                                        <p style={{ fontSize: '0.875rem', color: '#4b5563', fontStyle: 'italic' }}>
-                                            "{session.builds.notes}"
+                                        <p className="text-sm text-muted-foreground italic">
+                                            &quot;{session.builds.notes}&quot;
                                         </p>
                                     )}
                                 </div>
@@ -135,41 +126,19 @@ export default function SessionJoinPage({ params }: { params: Promise<{ token: s
                                     href={session.builds.download_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    style={{
-                                        display: 'inline-block',
-                                        background: '#111827',
-                                        color: 'white',
-                                        textDecoration: 'none',
-                                        padding: '0.875rem 2rem',
-                                        borderRadius: '12px',
-                                        fontSize: '1rem',
-                                        fontWeight: '600',
-                                        transition: 'transform 0.2s',
-                                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)'
-                                    }}
-                                    onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.02)'}
-                                    onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                                    className="inline-block bg-foreground text-background px-6 py-3 rounded-xl text-sm font-semibold no-underline shadow-lg hover:-translate-y-0.5 transition-all"
                                 >
                                     Download Now
                                 </a>
                             </>
                         ) : (
                             <>
-                                <p style={{ color: '#6b7280', marginBottom: '1rem', fontSize: '0.875rem' }}>
+                                <p className="text-sm text-muted-foreground mb-3">
                                     No build has been linked to this session by the developer yet.
                                 </p>
                                 <button
                                     disabled
-                                    style={{
-                                        background: '#f3f4f6',
-                                        color: '#9ca3af',
-                                        border: 'none',
-                                        padding: '0.75rem 1.5rem',
-                                        borderRadius: '12px',
-                                        fontSize: '1rem',
-                                        fontWeight: '600',
-                                        cursor: 'not-allowed'
-                                    }}
+                                    className="bg-secondary text-muted-foreground px-5 py-2.5 rounded-xl text-sm font-semibold cursor-not-allowed border-none"
                                 >
                                     No Build Available
                                 </button>
@@ -178,21 +147,13 @@ export default function SessionJoinPage({ params }: { params: Promise<{ token: s
                     </div>
                 </div>
 
-                <div style={{
-                    padding: '2rem',
-                    background: 'white',
-                    borderRadius: '8px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-                }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1.5rem' }}>
+                <div className="p-8 bg-card rounded-2xl border border-border shadow-sm">
+                    <h2 className="text-xl font-bold text-card-foreground mb-6">
                         Submit Your Feedback
                     </h2>
-
                     <FeedbackForm
                         sessionToken={token}
-                        onSuccess={() => {
-                            // Optionally show a success message or redirect
-                        }}
+                        onSuccess={() => {}}
                     />
                 </div>
             </div>

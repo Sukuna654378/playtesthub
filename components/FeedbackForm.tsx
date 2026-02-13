@@ -52,10 +52,12 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
         }
     };
 
+    const inputClasses = "w-full px-4 py-3 border border-input bg-background text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all";
+
     return (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                <label className="block mb-1.5 font-medium text-sm text-foreground">
                     Your Email *
                 </label>
                 <input
@@ -64,19 +66,13 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                     onChange={(e) => setTesterEmail(e.target.value)}
                     required
                     placeholder="tester@example.com"
-                    style={{
-                        width: '100%',
-                        padding: '0.5rem',
-                        border: '1px solid #ddd',
-                        borderRadius: '4px',
-                        fontSize: '1rem'
-                    }}
+                    className={`${inputClasses} placeholder:text-muted-foreground/50`}
                 />
             </div>
 
             <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                    Overall Rating: {rating}/5
+                <label className="block mb-2 font-medium text-sm text-foreground">
+                    Overall Rating: <span className="text-primary font-bold">{rating}/5</span>
                 </label>
                 <input
                     type="range"
@@ -84,16 +80,16 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                     max="5"
                     value={rating}
                     onChange={(e) => setRating(parseInt(e.target.value))}
-                    style={{ width: '100%' }}
+                    className="w-full accent-primary"
                 />
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', color: '#666', marginTop: '0.25rem' }}>
+                <div className="flex justify-between text-xs text-muted-foreground mt-1">
                     <span>Poor</span>
                     <span>Excellent</span>
                 </div>
             </div>
 
             <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                <label className="block mb-1.5 font-medium text-sm text-foreground">
                     Comments & Feedback
                 </label>
                 <textarea
@@ -101,20 +97,13 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Share your experience, bugs found, or suggestions..."
                     rows={6}
-                    style={{
-                        width: '100%',
-                        padding: '0.5rem',
-                        border: '1px solid #ddd',
-                        borderRadius: '4px',
-                        fontSize: '1rem',
-                        resize: 'vertical'
-                    }}
+                    className={`${inputClasses} resize-y placeholder:text-muted-foreground/50`}
                 />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                    <label className="block mb-1.5 font-medium text-sm text-foreground">
                         Playtime (minutes)
                     </label>
                     <input
@@ -122,18 +111,11 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                         min="0"
                         value={Math.round(playtimeSeconds / 60)}
                         onChange={(e) => setPlaytimeSeconds(parseInt(e.target.value) * 60)}
-                        style={{
-                            width: '100%',
-                            padding: '0.5rem',
-                            border: '1px solid #ddd',
-                            borderRadius: '4px',
-                            fontSize: '1rem'
-                        }}
+                        className={inputClasses}
                     />
                 </div>
-
                 <div>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                    <label className="block mb-1.5 font-medium text-sm text-foreground">
                         Crashes Encountered
                     </label>
                     <input
@@ -141,25 +123,19 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                         min="0"
                         value={crashCount}
                         onChange={(e) => setCrashCount(parseInt(e.target.value))}
-                        style={{
-                            width: '100%',
-                            padding: '0.5rem',
-                            border: '1px solid #ddd',
-                            borderRadius: '4px',
-                            fontSize: '1rem'
-                        }}
+                        className={inputClasses}
                     />
                 </div>
             </div>
 
             {error && (
-                <div style={{ padding: '0.75rem', background: '#fee', border: '1px solid #fcc', borderRadius: '4px', color: '#c00' }}>
+                <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
                     {error}
                 </div>
             )}
 
             {success && (
-                <div style={{ padding: '0.75rem', background: '#efe', border: '1px solid #cfc', borderRadius: '4px', color: '#060' }}>
+                <div className="p-3 bg-success/10 border border-success/20 rounded-xl text-success text-sm font-medium">
                     Thank you! Your feedback has been submitted successfully.
                 </div>
             )}
@@ -167,17 +143,7 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
             <button
                 type="submit"
                 disabled={loading}
-                style={{
-                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.75rem 1.5rem',
-                    borderRadius: '4px',
-                    fontSize: '1rem',
-                    fontWeight: '500',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    opacity: loading ? 0.6 : 1
-                }}
+                className="bg-primary text-primary-foreground border-none py-3 px-6 rounded-xl text-sm font-semibold cursor-pointer shadow-lg shadow-primary/20 hover:-translate-y-0.5 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
             >
                 {loading ? 'Submitting...' : 'Submit Feedback'}
             </button>

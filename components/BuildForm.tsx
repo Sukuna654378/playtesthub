@@ -45,10 +45,12 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
         }
     };
 
+    const inputClasses = "w-full px-4 py-3 border border-input bg-background text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all";
+
     return (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-                <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.9rem' }}>
+                <label className="block mb-1.5 font-semibold text-sm text-foreground">
                     Version (e.g., v1.0.4) *
                 </label>
                 <input
@@ -56,11 +58,11 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
                     value={version}
                     onChange={(e) => setVersion(e.target.value)}
                     required
-                    style={{ width: '100%', padding: '0.6rem', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                    className={inputClasses}
                 />
             </div>
             <div>
-                <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.9rem' }}>
+                <label className="block mb-1.5 font-semibold text-sm text-foreground">
                     Download URL
                 </label>
                 <input
@@ -68,34 +70,27 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder="https://..."
-                    style={{ width: '100%', padding: '0.6rem', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                    className={`${inputClasses} placeholder:text-muted-foreground/50`}
                 />
             </div>
             <div>
-                <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.9rem' }}>
+                <label className="block mb-1.5 font-semibold text-sm text-foreground">
                     Release Notes
                 </label>
                 <textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
-                    style={{ width: '100%', padding: '0.6rem', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                    className={`${inputClasses} resize-y`}
                 />
             </div>
-            {error && <div style={{ color: '#ef4444', fontSize: '0.85rem' }}>{error}</div>}
+            {error && (
+                <div className="text-destructive text-sm">{error}</div>
+            )}
             <button
                 type="submit"
                 disabled={loading}
-                style={{
-                    background: '#111827',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.75rem',
-                    borderRadius: '8px',
-                    fontWeight: '600',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    opacity: loading ? 0.7 : 1
-                }}
+                className="bg-foreground text-background border-none py-3 rounded-xl font-semibold text-sm cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 {loading ? 'Adding...' : 'Add Build'}
             </button>

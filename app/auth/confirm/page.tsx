@@ -18,7 +18,6 @@ function ConfirmHandler() {
             const code = searchParams.get('code');
 
             if (code) {
-                // PKCE flow
                 const { error } = await supabase.auth.exchangeCodeForSession(code);
                 if (error) {
                     setStatus('Error confirming account: ' + error.message);
@@ -27,7 +26,6 @@ function ConfirmHandler() {
                     router.push('/dashboard');
                 }
             } else if (token_hash && type) {
-                // OTP/Magic link flow
                 const { error } = await supabase.auth.verifyOtp({
                     token_hash,
                     type,
@@ -47,26 +45,13 @@ function ConfirmHandler() {
     }, [searchParams, router]);
 
     return (
-        <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>
+        <div className="text-center py-16 px-8">
+            <h2 className="text-xl font-bold text-foreground mb-6">
                 {status}
             </h2>
-            <div style={{ 
-                margin: '0 auto',
-                width: '40px',
-                height: '40px',
-                border: '4px solid #f3f3f3',
-                borderTop: '4px solid #6366f1',
-                borderRadius: '50%',
-                animation: 'spin 1s linear infinite',
-                opacity: status.includes('Verifying') ? 1 : 0
-            }} />
-            <style jsx>{`
-                @keyframes spin {
-                    0% { transform: rotate(0deg); }
-                    100% { transform: rotate(360deg); }
-                }
-            `}</style>
+            {status.includes('Verifying') && (
+                <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
+            )}
         </div>
     );
 }
@@ -74,7 +59,11 @@ function ConfirmHandler() {
 export default function ConfirmPage() {
     return (
         <Layout>
-            <Suspense fallback={<div style={{ textAlign: 'center', padding: '4rem' }}>Loading verification handler...</div>}>
+            <Suspense fallback={
+                <div className="text-center py-16 text-muted-foreground">
+                    Loading verification handler...
+                </div>
+            }>
                 <ConfirmHandler />
             </Suspense>
         </Layout>

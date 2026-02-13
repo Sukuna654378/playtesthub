@@ -42,92 +42,36 @@ export default function AuthSignIn() {
         const d = await res.json();
         setError(d.message || 'Failed to resend');
       }
-    } catch (err) {
+    } catch {
       setError('Error resending verification');
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px 16px',
-    marginBottom: '16px',
-    borderRadius: '12px',
-    border: '1px solid rgba(0, 0, 0, 0.1)',
-    fontSize: '1rem',
-    outline: 'none',
-    transition: 'all 0.2s ease',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    backdropFilter: 'blur(4px)',
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    borderRadius: '12px',
-    border: 'none',
-    background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-    color: 'white',
-    fontSize: '1rem',
-    fontWeight: '600',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-    boxShadow: '0 4px 15px rgba(99, 102, 241, 0.3)',
-  };
-
   return (
-    <div style={{ padding: '0 10px' }}>
-      <form onSubmit={handleSignIn}>
+    <div>
+      <form onSubmit={handleSignIn} className="flex flex-col gap-1">
         {error && (
-          <div style={{ 
-            padding: '12px', 
-            background: 'rgba(239, 68, 68, 0.1)', 
-            borderLeft: '4px solid #ef4444', 
-            borderRadius: '8px', 
-            color: '#b91c1c', 
-            marginBottom: '20px',
-            fontSize: '0.9rem' 
-          }}>
+          <div className="p-3 bg-destructive/10 border-l-4 border-destructive rounded-lg text-destructive text-sm mb-4">
             {error}
           </div>
         )}
-        
+
         {needsVerification && (
-          <div style={{ 
-            padding: '16px', 
-            background: 'rgba(245, 158, 11, 0.1)', 
-            borderLeft: '4px solid #f59e0b', 
-            borderRadius: '12px', 
-            color: '#b45309', 
-            marginBottom: '20px',
-            fontSize: '0.9rem',
-            backdropFilter: 'blur(10px)'
-          }}>
-            <p style={{ margin: '0 0 8px 0', fontWeight: 'bold' }}>Verification Required</p>
-            <p style={{ margin: '0 0 12px 0' }}>Please verify your email to continue. Check your spam folder if you don't see it.</p>
-            <button 
-              type="button" 
+          <div className="p-4 bg-warning/10 border-l-4 border-warning rounded-xl text-amber-800 dark:text-amber-300 text-sm mb-4">
+            <p className="font-bold mb-1">Verification Required</p>
+            <p className="mb-3 opacity-90">Please verify your email to continue. Check your spam folder if you don&apos;t see it.</p>
+            <button
+              type="button"
               onClick={handleResend}
-              style={{
-                background: '#f59e0b',
-                color: 'white',
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.filter = 'brightness(1.1)'}
-              onMouseOut={(e) => e.currentTarget.style.filter = 'brightness(1)'}
+              className="bg-warning text-white border-none px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-90 transition-opacity"
             >
               Resend Link
             </button>
           </div>
         )}
 
-        <div style={{ marginBottom: '4px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
+        <div className="mb-1">
+          <label className="text-sm font-medium text-muted-foreground block mb-1.5">
             Email Address
           </label>
           <input
@@ -136,56 +80,28 @@ export default function AuthSignIn() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
+            className="w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all placeholder:text-muted-foreground/50"
           />
         </div>
 
-        <div style={{ marginBottom: '24px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
+        <div className="mb-6">
+          <label className="text-sm font-medium text-muted-foreground block mb-1.5">
             Password
           </label>
           <input
             type="password"
-            placeholder="••••••••"
+            placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
+            className="w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all placeholder:text-muted-foreground/50"
           />
         </div>
 
-        <button 
-          type="submit" 
-          disabled={loading} 
-          style={buttonStyle}
-          onMouseOver={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(99, 102, 241, 0.4)';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(99, 102, 241, 0.3)';
-            }
-          }}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-3 rounded-xl border-none bg-primary text-primary-foreground text-sm font-semibold cursor-pointer shadow-lg shadow-primary/20 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
         >
           {loading ? 'Signing in...' : 'Sign In'}
         </button>

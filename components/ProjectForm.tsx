@@ -24,7 +24,7 @@ export default function ProjectForm({ onSuccess, ownerId }: ProjectFormProps) {
             const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/projects', {
                 method: 'POST',
-                headers: { 
+                headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${session?.access_token}`
                 },
@@ -52,9 +52,9 @@ export default function ProjectForm({ onSuccess, ownerId }: ProjectFormProps) {
     };
 
     return (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                <label className="block mb-1.5 font-medium text-sm text-foreground">
                     Project Title *
                 </label>
                 <input
@@ -62,50 +62,37 @@ export default function ProjectForm({ onSuccess, ownerId }: ProjectFormProps) {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     required
-                    style={{
-                        width: '100%',
-                        padding: '0.5rem',
-                        border: '1px solid #ddd',
-                        borderRadius: '4px',
-                        fontSize: '1rem'
-                    }}
+                    className="w-full px-4 py-3 border border-input bg-background text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all"
                 />
             </div>
 
             <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
+                <label className="block mb-1.5 font-medium text-sm text-foreground">
                     Description
                 </label>
                 <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={4}
-                    style={{
-                        width: '100%',
-                        padding: '0.5rem',
-                        border: '1px solid #ddd',
-                        borderRadius: '4px',
-                        fontSize: '1rem',
-                        resize: 'vertical'
-                    }}
+                    className="w-full px-4 py-3 border border-input bg-background text-foreground rounded-xl text-sm outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-all resize-y"
                 />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div className="flex items-center gap-3">
                 <input
                     type="checkbox"
                     id="public"
                     checked={isPublic}
                     onChange={(e) => setIsPublic(e.target.checked)}
-                    style={{ width: '1.2rem', height: '1.2rem' }}
+                    className="w-5 h-5 rounded accent-primary"
                 />
-                <label htmlFor="public" style={{ fontWeight: '500' }}>
+                <label htmlFor="public" className="font-medium text-sm text-foreground">
                     Public Project
                 </label>
             </div>
 
             {error && (
-                <div style={{ padding: '0.75rem', background: '#fee', border: '1px solid #fcc', borderRadius: '4px', color: '#c00' }}>
+                <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl text-destructive text-sm">
                     {error}
                 </div>
             )}
@@ -113,17 +100,7 @@ export default function ProjectForm({ onSuccess, ownerId }: ProjectFormProps) {
             <button
                 type="submit"
                 disabled={loading}
-                style={{
-                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.75rem 1.5rem',
-                    borderRadius: '4px',
-                    fontSize: '1rem',
-                    fontWeight: '500',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    opacity: loading ? 0.6 : 1
-                }}
+                className="bg-primary text-primary-foreground border-none py-3 px-6 rounded-xl text-sm font-semibold cursor-pointer shadow-lg shadow-primary/20 hover:-translate-y-0.5 hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
             >
                 {loading ? 'Creating...' : 'Create Project'}
             </button>
