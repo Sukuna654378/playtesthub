@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { supabase } from '@/lib/supabaseClient';
 
 interface BuildFormProps {
     projectId: string;
@@ -20,9 +21,13 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
         setError('');
 
         try {
+            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/builds', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session?.access_token}`,
+                },
                 body: JSON.stringify({
                     project_id: projectId,
                     version,

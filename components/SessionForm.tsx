@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabaseClient';
 
 interface SessionFormProps {
     projectId: string;
@@ -19,7 +20,12 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
     useEffect(() => {
         const fetchBuilds = async () => {
             try {
-                const response = await fetch(`/api/builds?project_id=${projectId}`);
+                const { data: { session } } = await supabase.auth.getSession();
+                const response = await fetch(`/api/builds?project_id=${projectId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${session?.access_token}`,
+                    },
+                });
                 if (response.ok) {
                     const data = await response.json();
                     setBuilds(data.builds || []);
@@ -41,9 +47,13 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
         setError('');
 
         try {
+            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/sessions/create', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session?.access_token}`,
+                },
                 body: JSON.stringify({
                     project_id: projectId,
                     title,

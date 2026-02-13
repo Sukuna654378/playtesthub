@@ -44,7 +44,7 @@ export default function Layout({ children }: LayoutProps) {
                                 </Link>
                                 <button
                                     onClick={handleSignOut}
-                                    className="bg-secondary hover:bg-secondary/80 text-secondary-foreground px-4 py-2 rounded-lg cursor-pointer font-semibold text-sm transition-colors"
+                                    className="bg-secondary hover:bg-secondary/80 text-secondary-foreground px-4 py-2 rounded-lg cursor-pointer font-semibold text-sm transition-colors border-none"
                                 >
                                     Sign Out
                                 </button>
