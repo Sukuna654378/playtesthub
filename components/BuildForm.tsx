@@ -1,6 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { supabase } from '@/lib/supabaseClient';
+import { 
+  PlusCircle, 
+  Tag, 
+  Link as LinkIcon, 
+  FileText, 
+  AlertCircle 
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface BuildFormProps {
     projectId: string;
@@ -20,9 +29,13 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
         setError('');
 
         try {
+            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/builds', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session?.access_token}`
+                },
                 body: JSON.stringify({
                     project_id: projectId,
                     version,
@@ -46,58 +59,78 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
     };
 
     return (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-                <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.9rem' }}>
-                    Version (e.g., v1.0.4) *
-                </label>
-                <input
-                    type="text"
-                    value={version}
-                    onChange={(e) => setVersion(e.target.value)}
-                    required
-                    style={{ width: '100%', padding: '0.6rem', border: '1px solid #e5e7eb', borderRadius: '8px' }}
-                />
+        <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-4">
+                {/* Version Input */}
+                <div className="space-y-2">
+                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <Tag size={16} className="text-slate-400 dark:text-slate-500" />
+                        Build Version
+                    </label>
+                    <input
+                        type="text"
+                        value={version}
+                        onChange={(e) => setVersion(e.target.value)}
+                        required
+                        placeholder="e.g. v1.0.4-beta"
+                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
+                    />
+                </div>
+
+                {/* Download URL Input */}
+                <div className="space-y-2">
+                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <LinkIcon size={16} className="text-slate-400 dark:text-slate-500" />
+                        Download URL
+                    </label>
+                    <input
+                        type="url"
+                        value={url}
+                        onChange={(e) => setUrl(e.target.value)}
+                        placeholder="https://storage.google.com/your-game-build"
+                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none text-sm dark:text-white"
+                    />
+                </div>
+
+                {/* Release Notes Input */}
+                <div className="space-y-2">
+                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <FileText size={16} className="text-slate-400 dark:text-slate-500" />
+                        Release Notes
+                    </label>
+                    <textarea
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        rows={3}
+                        placeholder="What's new in this build? Any specific areas for testing?"
+                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none resize-none text-sm dark:text-white"
+                    />
+                </div>
             </div>
-            <div>
-                <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.9rem' }}>
-                    Download URL
-                </label>
-                <input
-                    type="url"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    placeholder="https://..."
-                    style={{ width: '100%', padding: '0.6rem', border: '1px solid #e5e7eb', borderRadius: '8px' }}
-                />
-            </div>
-            <div>
-                <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.9rem' }}>
-                    Release Notes
-                </label>
-                <textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    rows={3}
-                    style={{ width: '100%', padding: '0.6rem', border: '1px solid #e5e7eb', borderRadius: '8px' }}
-                />
-            </div>
-            {error && <div style={{ color: '#ef4444', fontSize: '0.85rem' }}>{error}</div>}
+
+            {error && (
+                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-xl text-red-600 text-xs font-bold animate-in fade-in slide-in-from-top-2">
+                    <AlertCircle size={14} className="shrink-0" />
+                    <p>{error}</p>
+                </div>
+            )}
+
             <button
                 type="submit"
                 disabled={loading}
-                style={{
-                    background: '#111827',
-                    color: 'white',
-                    border: 'none',
-                    padding: '0.75rem',
-                    borderRadius: '8px',
-                    fontWeight: '600',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    opacity: loading ? 0.7 : 1
-                }}
+                className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 text-sm font-bold shadow-lg shadow-indigo-100 disabled:opacity-50 disabled:translate-y-0"
             >
-                {loading ? 'Adding...' : 'Add Build'}
+                {loading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  <>
+                    <PlusCircle size={18} />
+                    Add New Build
+                  </>
+                )}
             </button>
         </form>
     );

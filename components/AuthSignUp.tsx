@@ -2,6 +2,14 @@
 
 import { useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { 
+  Mail, 
+  Lock, 
+  UserPlus, 
+  AlertCircle, 
+  CheckCircle2,
+  Send
+} from 'lucide-react';
 
 export default function AuthSignUp() {
   const [email, setEmail] = useState('');
@@ -37,132 +45,81 @@ export default function AuthSignUp() {
     setLoading(false);
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px 16px',
-    marginBottom: '16px',
-    borderRadius: '12px',
-    border: '1px solid rgba(0, 0, 0, 0.1)',
-    fontSize: '1rem',
-    outline: 'none',
-    transition: 'all 0.2s ease',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    backdropFilter: 'blur(4px)',
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    borderRadius: '12px',
-    border: 'none',
-    background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-    color: 'white',
-    fontSize: '1rem',
-    fontWeight: '600',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-    boxShadow: '0 4px 15px rgba(99, 102, 241, 0.3)',
-    marginTop: '8px'
-  };
-
   if (success) {
     return (
-      <div style={{ 
-        padding: '24px', 
-        background: 'rgba(34, 197, 94, 0.1)', 
-        borderLeft: '4px solid #22c55e', 
-        borderRadius: '12px', 
-        color: '#15803d',
-        textAlign: 'center'
-      }}>
-        <div style={{ fontSize: '2rem', marginBottom: '12px' }}>✉️</div>
-        <p style={{ fontWeight: '600', marginBottom: '8px' }}>Registration Successful!</p>
-        <p style={{ fontSize: '0.9rem', opacity: 0.9 }}>
-          Please check your email for the verification link to activate your account.
-        </p>
+      <div className="p-8 bg-emerald-50 border border-emerald-100 rounded-3xl text-emerald-800 text-center space-y-4 animate-in fade-in zoom-in-95">
+        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto shadow-sm text-emerald-500">
+          <Send size={32} />
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-xl font-black tracking-tight">Check Your Inbox</h3>
+          <p className="text-sm font-medium leading-relaxed opacity-80">
+            We've sent a verification link to <span className="font-bold underline">{email}</span>. 
+            Please confirm your email to activate your account.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '0 10px' }}>
-      <form onSubmit={handleSignUp}>
+    <div className="w-full">
+      <form onSubmit={handleSignUp} className="space-y-5">
         {error && (
-          <div style={{ 
-            padding: '12px', 
-            background: 'rgba(239, 68, 68, 0.1)', 
-            borderLeft: '4px solid #ef4444', 
-            borderRadius: '8px', 
-            color: '#b91c1c', 
-            marginBottom: '20px',
-            fontSize: '0.9rem' 
-          }}>
-            {error}
+          <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-700 text-sm animate-in fade-in slide-in-from-top-2">
+            <AlertCircle size={18} className="shrink-0" />
+            <p className="font-medium">{error}</p>
           </div>
         )}
 
-        <div style={{ marginBottom: '4px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
-            Email Address
-          </label>
-          <input
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
-          />
-        </div>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
+              <Mail size={16} className="text-slate-400" />
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+            />
+          </div>
 
-        <div style={{ marginBottom: '20px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
-            Password
-          </label>
-          <input
-            type="password"
-            placeholder="Min. 8 characters"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
-          />
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
+              <Lock size={16} className="text-slate-400" />
+              Choose Password
+            </label>
+            <input
+              type="password"
+              placeholder="Minimum 8 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+            />
+          </div>
         </div>
 
         <button 
           type="submit" 
           disabled={loading} 
-          style={buttonStyle}
-          onMouseOver={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(99, 102, 241, 0.4)';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(99, 102, 241, 0.3)';
-            }
-          }}
+          className="w-full btn-primary py-4 rounded-2xl flex items-center justify-center gap-2 text-lg font-bold shadow-xl shadow-indigo-100 hover:-translate-y-0.5 active:translate-y-0"
         >
-          {loading ? 'Creating Account...' : 'Create Account'}
+          {loading ? (
+            <>
+              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              Creating Account...
+            </>
+          ) : (
+            <>
+              <UserPlus size={20} />
+              Create Account
+            </>
+          )}
         </button>
       </form>
     </div>

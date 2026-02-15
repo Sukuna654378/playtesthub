@@ -8,6 +8,28 @@ import SessionForm from '@/components/SessionForm';
 import BuildForm from '@/components/BuildForm';
 import { useUser } from '@/lib/hooks/useUser';
 import { supabase } from '@/lib/supabaseClient';
+import { 
+  Trash2, 
+  Plus, 
+  Package, 
+  Activity, 
+  Brain, 
+  Download, 
+  Link as LinkIcon, 
+  Check, 
+  Calendar, 
+  ChevronLeft,
+  AlertCircle,
+  FileText,
+  Clock,
+  Bug,
+  ListTodo,
+  ExternalLink,
+  ShieldAlert,
+  Globe,
+  Lock as LockIcon
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface Project {
     id: string;
@@ -79,9 +101,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 setSessions(data.sessions || []);
                 setSummaries(data.summaries || []);
             } else {
-                const errorData = await response.json().catch(() => ({}));
-                console.error('Error response from project API:', response.status, errorData);
-                // Don't alert here as it might be a temporary error during navigation
+                console.error('Error fetching project:', response.status);
             }
         } catch (err) {
             console.error('Network error fetching project:', err);
@@ -129,12 +149,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 setSessions(sessions.filter((s: Session) => s.id !== sessionId));
                 setSummaries(summaries.filter((s: Summary) => s.session_id !== sessionId));
             } else {
-                const errorData = await response.json().catch(() => ({}));
-                alert(`Failed to delete session: ${errorData.error || response.statusText}`);
+                alert('Failed to delete session');
             }
         } catch (err) {
             console.error('Error deleting session:', err);
-            alert('Failed to delete session due to a network error. Please check if the server is running.');
         }
     };
 
@@ -151,11 +169,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             });
             if (response.ok) {
                 setBuilds(builds.filter((b: Build) => b.id !== buildId));
-                // Refresh project to update sessions since CASCADE might have deleted some
                 fetchProject();
             } else {
-                const errorData = await response.json().catch(() => ({}));
-                alert(`Failed to delete build: ${errorData.error || response.statusText}`);
+                alert('Failed to delete build');
             }
         } catch (err) {
             console.error('Error deleting build:', err);
@@ -176,8 +192,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             if (response.ok) {
                 router.push('/dashboard');
             } else {
-                const errorData = await response.json().catch(() => ({}));
-                alert(`Failed to delete project: ${errorData.error || response.statusText}`);
+                alert('Failed to delete project');
             }
         } catch (err) {
             console.error('Error deleting project:', err);
@@ -199,14 +214,12 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             if (response.ok) {
                 const data = await response.json();
                 setSummaries([data.summary, ...summaries]);
-                alert('AI Summary generated successfully! Scroll down to see it.');
             } else {
                 const error = await response.json();
                 alert(`Error: ${error.error}`);
             }
         } catch (err) {
             console.error('Error generating summary:', err);
-            alert('Failed to generate AI summary.');
         } finally {
             setGeneratingSummary(false);
         }
@@ -221,8 +234,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     if (userLoading || loading) {
         return (
             <Layout>
-                <div style={{ textAlign: 'center', padding: '4rem' }}>
-                    <p style={{ fontSize: '1.25rem', color: '#6c757d' }}>Loading...</p>
+                <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
+                    <Clock className="animate-spin mb-4" size={32} />
+                    <p className="text-lg font-medium">Loading project details...</p>
                 </div>
             </Layout>
         );
@@ -231,8 +245,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     if (!user || !project) {
         return (
             <Layout>
-                <div style={{ textAlign: 'center', padding: '4rem' }}>
-                    <p style={{ fontSize: '1.25rem', color: '#6c757d' }}>Project not found</p>
+                <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
+                    <AlertCircle className="mb-4 text-red-500" size={48} />
+                    <h2 className="text-2xl font-bold text-slate-900 mb-2">Project Not Found</h2>
+                    <p className="mb-6">The project you're looking for doesn't exist or you don't have access.</p>
+                    <Link href="/dashboard" className="btn-primary">
+                        Return to Dashboard
+                    </Link>
                 </div>
             </Layout>
         );
@@ -240,73 +259,65 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
     return (
         <Layout>
-            <div style={{ padding: '2rem 0' }}>
-                <div style={{ marginBottom: '3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '0.5rem', color: '#111827' }}>
+            <div className="space-y-10">
+                {/* Header Section */}
+                <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                    <div className="space-y-2">
+                        <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition-colors mb-2">
+                          <ChevronLeft size={16} />
+                          Back to Dashboard
+                        </Link>
+                        <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight leading-none">
                             {project.title}
                         </h1>
-                        <p style={{ color: '#6b7280', fontSize: '1.125rem' }}>
+                        <p className="text-xl text-slate-500 max-w-2xl leading-relaxed">
                             {project.description || 'No description provided.'}
                         </p>
                     </div>
-                    <button
-                        onClick={deleteProject}
-                        style={{
-                            background: '#fee2e2',
-                            color: '#ef4444',
-                            border: 'none',
-                            padding: '0.6rem 1.2rem',
-                            borderRadius: '10px',
-                            fontSize: '0.9rem',
-                            fontWeight: '600',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.5rem'
-                        }}
-                    >
-                        🗑️ Delete Project
-                    </button>
+                    <div className="flex items-center gap-3">
+                        <span className={cn(
+                          "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5",
+                          project.public ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-slate-100 text-slate-700 border border-slate-200"
+                        )}>
+                          {project.public ? <Globe size={12} /> : <LockIcon size={12} />}
+                          {project.public ? 'Public' : 'Private'}
+                        </span>
+                        <button
+                            onClick={deleteProject}
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-xl font-bold text-sm hover:bg-red-100 transition-all border border-red-100"
+                        >
+                            <Trash2 size={16} />
+                            Delete Project
+                        </button>
+                    </div>
                 </div>
 
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-                    gap: '2.5rem',
-                    marginBottom: '4rem'
-                }}>
-                    {/* Builds Section */}
-                    <div style={{
-                        padding: '2rem',
-                        background: 'white',
-                        borderRadius: '24px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-                        border: '1px solid #f3f4f6'
-                    }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#111827' }}>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {/* Builds Column */}
+                    <div className="space-y-6">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                                <Package className="text-indigo-600" size={24} />
                                 Builds
                             </h2>
                             <button
                                 onClick={() => setShowBuildForm(!showBuildForm)}
-                                style={{
-                                    background: '#f3f4f6',
-                                    color: '#374151',
-                                    border: 'none',
-                                    padding: '0.4rem 0.8rem',
-                                    borderRadius: '8px',
-                                    fontSize: '0.85rem',
-                                    fontWeight: '600',
-                                    cursor: 'pointer'
-                                }}
+                                className={cn(
+                                    "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all",
+                                    showBuildForm ? "bg-slate-100 text-slate-700 hover:bg-slate-200" : "bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-100"
+                                )}
                             >
-                                {showBuildForm ? 'Cancel' : '+ Add Build'}
+                                {showBuildForm ? 'Cancel' : (
+                                  <>
+                                    <Plus size={16} />
+                                    Add Build
+                                  </>
+                                )}
                             </button>
                         </div>
 
                         {showBuildForm && (
-                            <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '12px' }}>
+                            <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 animate-in fade-in slide-in-from-top-4">
                                 <BuildForm 
                                     projectId={id} 
                                     onSuccess={(newBuild: Build) => {
@@ -318,44 +329,38 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         )}
 
                         {builds.length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '2rem', color: '#6b7280' }}>
-                                <p>No builds yet.</p>
+                            <div className="py-12 px-6 bg-white rounded-2xl border-2 border-dashed border-slate-200 text-center">
+                                <Package className="mx-auto text-slate-300 mb-4" size={40} />
+                                <p className="text-slate-500 font-medium font-display">No builds uploaded yet.</p>
+                                <button 
+                                  onClick={() => setShowBuildForm(true)}
+                                  className="mt-4 text-indigo-600 font-bold hover:text-indigo-700 text-sm"
+                                >
+                                  Upload Your First Build
+                                </button>
                             </div>
                         ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            <div className="space-y-4">
                                 {builds.map((build: Build) => (
-                                    <div key={build.id} style={{
-                                        padding: '1.25rem',
-                                        border: '1px solid #f3f4f6',
-                                        borderRadius: '16px',
-                                        background: '#fff',
-                                        transition: 'all 0.2s'
-                                    }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                                <h3 style={{ fontWeight: '700', color: '#111827' }}>{build.version}</h3>
-                                                <button 
-                                                    onClick={() => deleteBuild(build.id)}
-                                                    style={{
-                                                        background: 'transparent',
-                                                        border: 'none',
-                                                        color: '#ef4444',
-                                                        cursor: 'pointer',
-                                                        fontSize: '0.9rem',
-                                                        opacity: 0.5,
-                                                        padding: '2px'
-                                                    }}
-                                                    title="Delete Build"
-                                                    onMouseOver={(e: any) => e.currentTarget.style.opacity = '1'}
-                                                    onMouseOut={(e: any) => e.currentTarget.style.opacity = '0.5'}
-                                                >
-                                                    🗑️
-                                                </button>
+                                    <div key={build.id} className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-indigo-200 transition-all">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="text-lg font-bold text-slate-900">{build.version}</h3>
+                                                <span className="text-xs font-medium text-slate-400 flex items-center gap-1">
+                                                  <Calendar size={12} />
+                                                  {new Date(build.created_at).toLocaleDateString()}
+                                                </span>
                                             </div>
-                                            <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                                                {new Date(build.created_at).toLocaleDateString()}
-                                            </span>
+                                            <button 
+                                                onClick={() => deleteBuild(build.id)}
+                                                className="p-2 text-slate-300 hover:text-red-500 transition-colors"
+                                                title="Delete Build"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
                                         {build.notes && (
-                                            <p style={{ fontSize: '0.875rem', color: '#4b5563', marginTop: '0.5rem' }}>
+                                            <p className="text-sm text-slate-600 mb-4 line-clamp-2">
                                                 {build.notes}
                                             </p>
                                         )}
@@ -364,16 +369,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                                                 href={build.download_url} 
                                                 target="_blank" 
                                                 rel="noopener noreferrer"
-                                                style={{ 
-                                                    display: 'inline-block', 
-                                                    marginTop: '0.75rem', 
-                                                    fontSize: '0.85rem', 
-                                                    color: '#6366f1',
-                                                    textDecoration: 'none',
-                                                    fontWeight: '600'
-                                                }}
+                                                className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-bold hover:bg-indigo-100 transition-colors"
                                             >
-                                                📥 Download Build
+                                                <Download size={14} />
+                                                Download Build
                                             </a>
                                         )}
                                     </div>
@@ -382,42 +381,31 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         )}
                     </div>
 
-                    {/* Test Sessions Section */}
-                    <div style={{
-                        padding: '2rem',
-                        background: 'white',
-                        borderRadius: '24px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-                        border: '1px solid #f3f4f6'
-                    }}>
-                        <div style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            marginBottom: '1.5rem'
-                        }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#111827' }}>
+                    {/* Test Sessions Column */}
+                    <div className="space-y-6">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                                <Activity className="text-violet-600" size={24} />
                                 Test Sessions
                             </h2>
                             <button
                                 onClick={() => setShowSessionForm(!showSessionForm)}
-                                style={{
-                                    background: '#111827',
-                                    color: 'white',
-                                    border: 'none',
-                                    padding: '0.4rem 0.8rem',
-                                    borderRadius: '8px',
-                                    fontSize: '0.85rem',
-                                    fontWeight: '600',
-                                    cursor: 'pointer'
-                                }}
+                                className={cn(
+                                    "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all",
+                                    showSessionForm ? "bg-slate-100 text-slate-700 hover:bg-slate-200" : "bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-slate-100"
+                                )}
                             >
-                                {showSessionForm ? 'Cancel' : '+ New Session'}
+                                {showSessionForm ? 'Cancel' : (
+                                  <>
+                                    <Plus size={16} />
+                                    New Session
+                                  </>
+                                )}
                             </button>
                         </div>
 
                         {showSessionForm && (
-                            <div style={{ marginBottom: '2rem', padding: '1.5rem', background: '#f9fafb', borderRadius: '12px' }}>
+                            <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 animate-in fade-in slide-in-from-top-4">
                                 <SessionForm
                                     projectId={id}
                                     onSuccess={(data: any) => {
@@ -429,97 +417,76 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         )}
 
                         {sessions.length === 0 ? (
-                            <p style={{ color: '#6b7280', textAlign: 'center', padding: '2rem' }}>No test sessions yet.</p>
+                            <div className="py-12 px-6 bg-white rounded-2xl border-2 border-dashed border-slate-200 text-center">
+                                <Activity className="mx-auto text-slate-300 mb-4" size={40} />
+                                <p className="text-slate-500 font-medium">No test sessions created yet.</p>
+                                <button 
+                                  onClick={() => setShowSessionForm(true)}
+                                  className="mt-4 text-violet-600 font-bold hover:text-violet-700 text-sm"
+                                >
+                                  Create Your First Session
+                                </button>
+                            </div>
                         ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            <div className="space-y-4">
                                 {sessions.map((session: Session) => (
-                                    <div
-                                        key={session.id}
-                                        style={{
-                                            padding: '1.25rem',
-                                            border: '1px solid #f3f4f6',
-                                            borderRadius: '16px',
-                                            position: 'relative'
-                                        }}
-                                    >
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                            <div>
-                                                <h3 style={{ fontWeight: '700', color: '#111827', marginBottom: '0.25rem' }}>
+                                    <div key={session.id} className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-violet-200 transition-all group">
+                                        <div className="flex items-start justify-between mb-4">
+                                            <div className="space-y-1">
+                                                <h3 className="text-lg font-bold text-slate-900 group-hover:text-violet-600 transition-colors">
                                                     {session.title}
                                                 </h3>
-                                                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '1rem' }}>
-                                                    <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                                                        Created: {new Date(session.created_at).toLocaleDateString()}
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-xs font-medium text-slate-400 flex items-center gap-1">
+                                                        <Calendar size={12} />
+                                                        {new Date(session.created_at).toLocaleDateString()}
                                                     </span>
                                                     {session.build_id && (
-                                                        <span style={{
-                                                            fontSize: '0.7rem',
-                                                            background: '#f3f4f6',
-                                                            color: '#374151',
-                                                            padding: '0.1rem 0.4rem',
-                                                            borderRadius: '4px',
-                                                            fontWeight: '600'
-                                                        }}>
-                                                            📦 {builds.find(b => b.id === session.build_id)?.version || 'Linked Build'}
+                                                        <span className="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-tight rounded-md border border-slate-200 flex items-center gap-1">
+                                                            <Package size={10} />
+                                                            {builds.find(b => b.id === session.build_id)?.version || 'Build'}
                                                         </span>
                                                     )}
                                                 </div>
                                             </div>
                                             <button 
                                                 onClick={() => deleteSession(session.id)}
-                                                style={{
-                                                    background: 'transparent',
-                                                    color: '#ef4444',
-                                                    border: 'none',
-                                                    padding: '0.25rem',
-                                                    cursor: 'pointer',
-                                                    fontSize: '1.1rem',
-                                                    opacity: 0.6
-                                                }}
+                                                className="p-2 text-slate-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
                                                 title="Delete Session"
-                                                onMouseOver={(e: any) => e.currentTarget.style.opacity = '1'}
-                                                onMouseOut={(e: any) => e.currentTarget.style.opacity = '0.6'}
                                             >
-                                                🗑️
+                                                <Trash2 size={16} />
                                             </button>
                                         </div>
 
-                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                        <div className="flex flex-col sm:flex-row gap-2">
                                             <button
                                                 onClick={() => copyToken(session.token)}
-                                                style={{
-                                                    background: copiedToken === session.token ? '#10b981' : '#6366f1',
-                                                    color: 'white',
-                                                    border: 'none',
-                                                    padding: '0.5rem 1rem',
-                                                    borderRadius: '8px',
-                                                    fontSize: '0.85rem',
-                                                    fontWeight: '600',
-                                                    cursor: 'pointer',
-                                                    flex: 1,
-                                                    transition: 'all 0.2s'
-                                                }}
+                                                className={cn(
+                                                    "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex-1",
+                                                    copiedToken === session.token 
+                                                      ? "bg-emerald-500 text-white" 
+                                                      : "bg-slate-900 text-white hover:bg-slate-800"
+                                                )}
                                             >
-                                                {copiedToken === session.token ? '✓ Copied!' : '🔗 Join Link'}
+                                                {copiedToken === session.token ? (
+                                                  <>
+                                                    <Check size={16} />
+                                                    Copied Link
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                    <LinkIcon size={16} />
+                                                    Invite Link
+                                                  </>
+                                                )}
                                             </button>
                                             <button
                                                 onClick={() => generateAIReport(session.id)}
                                                 disabled={generatingSummary}
-                                                style={{
-                                                    background: 'white',
-                                                    color: '#6366f1',
-                                                    border: '1px solid #6366f1',
-                                                    padding: '0.5rem 1rem',
-                                                    borderRadius: '8px',
-                                                    fontSize: '0.85rem',
-                                                    fontWeight: '600',
-                                                    cursor: generatingSummary ? 'not-allowed' : 'pointer',
-                                                    flex: 1,
-                                                    transition: 'all 0.2s',
-                                                    opacity: generatingSummary ? 0.6 : 1
-                                                }}
+                                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-indigo-600 border border-indigo-200 rounded-xl text-sm font-bold hover:bg-indigo-50 transition-all flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
-                                                {generatingSummary ? '⏳...' : '🤖 AI Report'}
+                                                <Brain size={16} className={cn(generatingSummary && "animate-pulse")} />
+                                                {generatingSummary ? 'Synthesizing...' : 'AI Report'}
                                             </button>
                                         </div>
                                     </div>
@@ -529,87 +496,119 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     </div>
                 </div>
 
-                {/* Summaries Section */}
+                {/* AI Insights Section */}
                 {summaries.length > 0 && (
-                    <div style={{ marginTop: '4rem' }}>
-                        <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '1.5rem', color: '#111827' }}>
-                            Recent AI Insights
-                        </h2>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+                    <div className="space-y-8 pt-6">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-100">
+                              <Brain className="text-white" size={20} />
+                            </div>
+                            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+                                Recent AI Insights
+                            </h2>
+                        </div>
+
+                        <div className="space-y-8">
                             {summaries.map((summary: Summary) => (
-                                <div key={summary.id} style={{
-                                    padding: '2.5rem',
-                                    background: 'white',
-                                    borderRadius: '24px',
-                                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-                                    border: '1px solid #f3f4f6'
-                                }}>
-                                    <div style={{ marginBottom: '1.5rem' }}>
-                                        <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '0.5rem' }}>
-                                            Session ID: {summary.session_id} • {new Date(summary.created_at).toLocaleString()}
+                                <div key={summary.id} className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm hover:shadow-xl transition-all duration-300">
+                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-100">
+                                        <div className="flex items-center gap-4">
+                                          <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-indigo-600">
+                                            <FileText size={24} />
+                                          </div>
+                                          <div>
+                                              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Session Report</p>
+                                              <h3 className="text-lg font-bold text-slate-900">
+                                                {sessions.find(s => s.id === summary.session_id)?.title || 'Test Session'}
+                                              </h3>
+                                          </div>
                                         </div>
-                                        <h3 style={{ fontSize: '1.25rem', fontWeight: '700', marginBottom: '0.75rem', color: '#6366f1' }}>
-                                            Executive Summary
-                                        </h3>
-                                        {(() => {
-                                            try {
-                                                const parsed = JSON.parse(summary.summary_text);
-                                                if (parsed.summary) {
-                                                    return (
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
-                                                                <strong>Health:</strong> {parsed.summary.health}
-                                                            </p>
-                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
-                                                                <strong>Blocker:</strong> {parsed.summary.biggest_issue}
-                                                            </p>
-                                                            <p style={{ color: '#374151', lineHeight: '1.6', fontSize: '1.05rem' }}>
-                                                                <strong>Stability:</strong> {parsed.summary.stability}
-                                                            </p>
-                                                        </div>
-                                                    );
-                                                }
-                                                return (
-                                                    <p style={{ color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap', fontSize: '1.05rem' }}>
-                                                        {summary.summary_text}
-                                                    </p>
-                                                );
-                                            } catch (e) {
-                                                return (
-                                                    <p style={{ color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap', fontSize: '1.05rem' }}>
-                                                        {summary.summary_text}
-                                                    </p>
-                                                );
-                                            }
-                                        })()}
+                                        <div className="text-right">
+                                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Generated On</p>
+                                          <p className="text-sm font-semibold text-slate-900 flex items-center gap-1.5 justify-end">
+                                            <Clock size={14} />
+                                            {new Date(summary.created_at).toLocaleString()}
+                                          </p>
+                                        </div>
                                     </div>
 
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
-                                        <div style={{ background: '#fef2f2', padding: '1.5rem', borderRadius: '16px' }}>
-                                            <h4 style={{ fontSize: '1.1rem', fontWeight: '700', marginBottom: '1rem', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                🚩 Top Bugs
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        {/* Analysis Column */}
+                                        <div className="lg:col-span-1 space-y-6">
+                                            <h4 className="text-sm font-bold text-indigo-600 uppercase tracking-wider flex items-center gap-2">
+                                              Executive Summary
                                             </h4>
-                                            <ul style={{ paddingLeft: '1.25rem', color: '#4b5563', margin: 0 }}>
-                                                {summary.top_bugs.map((bug: any, i: number) => (
-                                                    <li key={i} style={{ marginBottom: '0.5rem' }}>
-                                                        <strong>{bug.bug}</strong> <span style={{fontSize: '0.8rem', opacity: 0.8}}>[{bug.severity}]</span>
-                                                        {bug.repro_steps && <div style={{fontSize: '0.8rem', fontStyle: 'italic', marginTop: '0.2rem'}}>Repro: {bug.repro_steps}</div>}
-                                                    </li>
-                                                ))}
-                                                {summary.top_bugs.length === 0 && <li>No bugs reported.</li>}
-                                            </ul>
+                                            {(() => {
+                                                try {
+                                                    const parsed = JSON.parse(summary.summary_text);
+                                                    if (parsed.summary) {
+                                                        return (
+                                                            <div className="space-y-4">
+                                                                <div className="p-4 bg-indigo-50/50 rounded-2xl border border-indigo-100">
+                                                                  <p className="text-xs font-bold text-indigo-400 uppercase tracking-tight mb-2">Build Health</p>
+                                                                  <p className="text-slate-900 font-semibold">{parsed.summary.health}</p>
+                                                                </div>
+                                                                <div className="p-4 bg-red-50/50 rounded-2xl border border-red-100">
+                                                                  <p className="text-xs font-bold text-red-400 uppercase tracking-tight mb-2">Critical Blocker</p>
+                                                                  <p className="text-slate-900 font-semibold leading-snug">{parsed.summary.biggest_issue}</p>
+                                                                </div>
+                                                                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                                                                  <p className="text-xs font-bold text-slate-400 uppercase tracking-tight mb-2">Core Stability</p>
+                                                                  <p className="text-slate-900 font-semibold">{parsed.summary.stability}</p>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    }
+                                                    return <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">{summary.summary_text}</p>;
+                                                } catch (e) {
+                                                    return <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">{summary.summary_text}</p>;
+                                                }
+                                            })()}
                                         </div>
-                                        <div style={{ background: '#f0fdf4', padding: '1.5rem', borderRadius: '16px' }}>
-                                            <h4 style={{ fontSize: '1.1rem', fontWeight: '700', marginBottom: '1rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                ✅ Action Items
-                                            </h4>
-                                            <ul style={{ paddingLeft: '1.25rem', color: '#4b5563', margin: 0 }}>
-                                                {summary.action_items.map((item: any, i: number) => (
-                                                    <li key={i} style={{ marginBottom: '0.5rem' }}>
-                                                        <strong>{item.priority}:</strong> {item.task || item.item}
-                                                    </li>
-                                                ))}
-                                            </ul>
+
+                                        {/* Bugs & Action Items Column */}
+                                        <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                            <div className="bg-red-50 rounded-3xl p-6 border border-red-100">
+                                                <h4 className="text-lg font-bold text-red-700 mb-4 flex items-center gap-2">
+                                                    <Bug size={20} />
+                                                    Top Bugs
+                                                </h4>
+                                                <div className="space-y-4">
+                                                    {summary.top_bugs.length > 0 ? summary.top_bugs.map((bug: any, i: number) => (
+                                                        <div key={i} className="bg-white/50 rounded-xl p-3 border border-red-200/50">
+                                                            <div className="flex items-center justify-between mb-1">
+                                                              <span className="text-indigo-900 font-bold text-sm tracking-tight">{bug.bug}</span>
+                                                              <span className={cn(
+                                                                "text-[10px] uppercase font-black px-1.5 py-0.5 rounded-md",
+                                                                bug.severity === 'Critical' ? "bg-red-600 text-white" : "bg-red-100 text-red-700"
+                                                              )}>{bug.severity}</span>
+                                                            </div>
+                                                            {bug.repro_steps && <p className="text-[11px] text-red-600/80 leading-normal italic line-clamp-2">Repro: {bug.repro_steps}</p>}
+                                                        </div>
+                                                    )) : <p className="text-sm text-red-400 font-medium italic">No bugs identified in this session.</p>}
+                                                </div>
+                                            </div>
+
+                                            <div className="bg-emerald-50 rounded-3xl p-6 border border-emerald-100">
+                                                <h4 className="text-lg font-bold text-emerald-700 mb-4 flex items-center gap-2">
+                                                    <ListTodo size={20} />
+                                                    Next Steps
+                                                </h4>
+                                                <div className="space-y-3">
+                                                    {summary.action_items.length > 0 ? summary.action_items.map((item: any, i: number) => (
+                                                        <div key={i} className="flex gap-3 items-start bg-white/50 rounded-xl p-3 border border-emerald-200/50">
+                                                          <div className={cn(
+                                                            "w-2 h-2 rounded-full mt-1.5 shrink-0",
+                                                            item.priority === 'High' ? "bg-emerald-600" : "bg-emerald-300"
+                                                          )} />
+                                                          <div>
+                                                            <p className="text-xs font-bold text-emerald-800 tracking-tight">{item.priority} Priority</p>
+                                                            <p className="text-[13px] text-emerald-700 leading-snug">{item.task || item.item}</p>
+                                                          </div>
+                                                        </div>
+                                                    )) : <p className="text-sm text-emerald-400 font-medium italic">No action items suggested yet.</p>}
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

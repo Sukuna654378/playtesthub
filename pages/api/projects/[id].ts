@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
+import { supabase } from '@/lib/supabaseClient';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     const { id } = req.query;
@@ -14,7 +15,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(401).json({ error: 'Unauthorized: No token provided' });
     }
 
-    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) {
         return res.status(401).json({ error: 'Unauthorized: Invalid token' });
     }
@@ -128,15 +129,20 @@ async function handleUpdateProject(id: string, userId: string, req: NextApiReque
 // DELETE /api/projects/[id] - Delete project if owned
 async function handleDeleteProject(id: string, userId: string, req: NextApiRequest, res: NextApiResponse) {
     try {
-        const { error } = await supabaseAdmin
+        const { data, error } = await supabaseAdmin
             .from('projects')
             .delete()
             .eq('id', id)
-            .eq('owner_id', userId);
+            .eq('owner_id', userId)
+            .select();
 
         if (error) {
             console.error('Error deleting project:', error);
             return res.status(500).json({ error: error.message });
+        }
+        
+        if (!data || data.length === 0) {
+            return res.status(404).json({ error: 'Project not found or you are not the owner' });
         }
 
         return res.status(200).json({ message: 'Project deleted successfully' });

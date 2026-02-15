@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
+import { supabase } from '@/lib/supabaseClient';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     // Standard Auth Header Extraction
@@ -8,8 +9,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(401).json({ error: 'Unauthorized: No token provided' });
     }
 
-    // Verify User via Supabase Admin (Server-side)
-    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    // Verify User via Supabase Client (Standard JWT verification)
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) {
         return res.status(401).json({ error: 'Unauthorized: Invalid token' });
     }

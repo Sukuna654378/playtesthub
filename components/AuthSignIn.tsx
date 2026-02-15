@@ -1,9 +1,18 @@
-'use client';
-
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabaseClient';
+import { 
+  Mail, 
+  Lock, 
+  LogIn, 
+  AlertCircle, 
+  RefreshCcw,
+  CheckCircle2
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function AuthSignIn() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -23,8 +32,13 @@ export default function AuthSignIn() {
 
     if (signInError) {
       setError(signInError.message);
-    } else if (data.user && !data.user.email_confirmed_at) {
-      setNeedsVerification(true);
+    } else if (data.user) {
+      if (!data.user.email_confirmed_at) {
+        setNeedsVerification(true);
+      } else {
+        router.push('/dashboard');
+        router.refresh();
+      }
     }
     setLoading(false);
   };
@@ -47,147 +61,84 @@ export default function AuthSignIn() {
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px 16px',
-    marginBottom: '16px',
-    borderRadius: '12px',
-    border: '1px solid rgba(0, 0, 0, 0.1)',
-    fontSize: '1rem',
-    outline: 'none',
-    transition: 'all 0.2s ease',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    backdropFilter: 'blur(4px)',
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    borderRadius: '12px',
-    border: 'none',
-    background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-    color: 'white',
-    fontSize: '1rem',
-    fontWeight: '600',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-    boxShadow: '0 4px 15px rgba(99, 102, 241, 0.3)',
-  };
-
   return (
-    <div style={{ padding: '0 10px' }}>
-      <form onSubmit={handleSignIn}>
+    <div className="w-full">
+      <form onSubmit={handleSignIn} className="space-y-5">
         {error && (
-          <div style={{ 
-            padding: '12px', 
-            background: 'rgba(239, 68, 68, 0.1)', 
-            borderLeft: '4px solid #ef4444', 
-            borderRadius: '8px', 
-            color: '#b91c1c', 
-            marginBottom: '20px',
-            fontSize: '0.9rem' 
-          }}>
-            {error}
+          <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-700 text-sm animate-in fade-in slide-in-from-top-2">
+            <AlertCircle size={18} className="shrink-0" />
+            <p className="font-medium">{error}</p>
           </div>
         )}
         
         {needsVerification && (
-          <div style={{ 
-            padding: '16px', 
-            background: 'rgba(245, 158, 11, 0.1)', 
-            borderLeft: '4px solid #f59e0b', 
-            borderRadius: '12px', 
-            color: '#b45309', 
-            marginBottom: '20px',
-            fontSize: '0.9rem',
-            backdropFilter: 'blur(10px)'
-          }}>
-            <p style={{ margin: '0 0 8px 0', fontWeight: 'bold' }}>Verification Required</p>
-            <p style={{ margin: '0 0 12px 0' }}>Please verify your email to continue. Check your spam folder if you don't see it.</p>
+          <div className="p-5 bg-amber-50 border border-amber-100 rounded-2xl text-amber-800 space-y-3 animate-in fade-in slide-in-from-top-2">
+            <div className="flex items-center gap-2 font-bold">
+              <AlertCircle size={18} />
+              Verification Required
+            </div>
+            <p className="text-sm leading-relaxed font-medium">
+              Please verify your email to continue. Check your spam folder if you don't see it.
+            </p>
             <button 
               type="button" 
               onClick={handleResend}
-              style={{
-                background: '#f59e0b',
-                color: 'white',
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.filter = 'brightness(1.1)'}
-              onMouseOut={(e) => e.currentTarget.style.filter = 'brightness(1)'}
+              className="inline-flex items-center gap-2 bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-amber-700 transition-colors shadow-sm"
             >
+              <RefreshCcw size={14} />
               Resend Link
             </button>
           </div>
         )}
 
-        <div style={{ marginBottom: '4px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
-            Email Address
-          </label>
-          <input
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
-          />
-        </div>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
+              <Mail size={16} className="text-slate-400" />
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+            />
+          </div>
 
-        <div style={{ marginBottom: '24px' }}>
-          <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#4b5563', display: 'block', marginBottom: '6px' }}>
-            Password
-          </label>
-          <input
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={inputStyle}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#6366f1';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99, 102, 241, 0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.1)';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
-          />
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
+              <Lock size={16} className="text-slate-400" />
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+            />
+          </div>
         </div>
 
         <button 
           type="submit" 
           disabled={loading} 
-          style={buttonStyle}
-          onMouseOver={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(99, 102, 241, 0.4)';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (!loading) {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 15px rgba(99, 102, 241, 0.3)';
-            }
-          }}
+          className="w-full btn-primary py-4 rounded-2xl flex items-center justify-center gap-2 text-lg font-bold shadow-xl shadow-indigo-100 hover:-translate-y-0.5 active:translate-y-0"
         >
-          {loading ? 'Signing in...' : 'Sign In'}
+          {loading ? (
+            <>
+              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            <>
+              <LogIn size={20} />
+              Sign In
+            </>
+          )}
         </button>
       </form>
     </div>

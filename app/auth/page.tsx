@@ -4,116 +4,71 @@ import { useState } from 'react';
 import Layout from '@/components/Layout';
 import AuthSignIn from '@/components/AuthSignIn';
 import AuthSignUp from '@/components/AuthSignUp';
+import { Gamepad2, Sparkles, ShieldCheck } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function AuthPage() {
     const [isSignIn, setIsSignIn] = useState(true);
 
     return (
         <Layout>
-            <div style={{
-                minHeight: '80vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '2rem 1rem',
-                position: 'relative',
-                overflow: 'hidden'
-            }}>
+            <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 relative overflow-hidden">
                 {/* Dynamic Background Elements */}
-                <div style={{
-                    position: 'absolute',
-                    top: '-10%',
-                    right: '-5%',
-                    width: '400px',
-                    height: '400px',
-                    background: 'radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%)',
-                    borderRadius: '50%',
-                    filter: 'blur(60px)',
-                    zIndex: 0
-                }} />
-                <div style={{
-                    position: 'absolute',
-                    bottom: '-10%',
-                    left: '-5%',
-                    width: '400px',
-                    height: '400px',
-                    background: 'radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%)',
-                    borderRadius: '50%',
-                    filter: 'blur(60px)',
-                    zIndex: 0
-                }} />
+                <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[100px] animate-pulse" />
+                <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[100px] animate-pulse delay-700" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-500/5 rounded-full blur-[120px]" />
 
-                <div style={{
-                    position: 'relative',
-                    width: '100%',
-                    maxWidth: '440px',
-                    background: 'rgba(255, 255, 255, 0.7)',
-                    backdropFilter: 'blur(20px) saturate(180%)',
-                    WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-                    borderRadius: '24px',
-                    border: '1px solid rgba(255, 255, 255, 0.3)',
-                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.1)',
-                    padding: '3rem 2.5rem',
-                    zIndex: 10
-                }}>
-                    <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-                        <div style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '56px',
-                            height: '56px',
-                            background: 'white',
-                            borderRadius: '16px',
-                            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.05)',
-                            marginBottom: '1.5rem',
-                            fontSize: '1.5rem'
-                        }}>
-                            🎮
+                <div className="relative w-full max-w-[480px] z-10">
+                    <div className="glass-card p-8 md:p-12 border border-white/40 shadow-2xl flex flex-col items-center">
+                        {/* Logo / Icon */}
+                        <div className="w-20 h-20 bg-white rounded-3xl shadow-xl shadow-indigo-100 flex items-center justify-center mb-8 rotate-3 hover:rotate-0 transition-transform duration-500 border border-slate-50 relative group">
+                            <div className="absolute inset-0 bg-indigo-500/5 rounded-3xl scale-0 group-hover:scale-100 transition-transform duration-500" />
+                            <Gamepad2 size={40} className="text-indigo-600 relative z-10" />
+                            <div className="absolute -top-2 -right-2 w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white border-4 border-white">
+                              <Sparkles size={12} />
+                            </div>
                         </div>
-                        <h1 style={{
-                            fontSize: '1.875rem',
-                            fontWeight: '800',
-                            color: '#111827',
-                            marginBottom: '0.5rem',
-                            letterSpacing: '-0.025em'
-                        }}>
-                            {isSignIn ? 'Welcome Back' : 'Join PlayTestHub'}
-                        </h1>
-                        <p style={{ color: '#6b7280', fontSize: '0.95rem' }}>
-                            {isSignIn 
-                                ? 'Sign in to manage your game playtests' 
-                                : 'Start collecting actionable AI-powered feedback'}
-                        </p>
+
+                        {/* Title & Description */}
+                        <div className="text-center space-y-3 mb-10 w-full">
+                            <h1 className="text-4xl font-black text-slate-900 tracking-tight leading-none">
+                                {isSignIn ? 'Welcome Back' : 'Start Testing'}
+                            </h1>
+                            <p className="text-slate-500 font-medium text-lg">
+                                {isSignIn 
+                                    ? 'Continue your game development journey' 
+                                    : 'Get AI-powered insights for your game builds'}
+                            </p>
+                        </div>
+
+                        {/* Auth Forms */}
+                        <div className="w-full min-h-[340px] flex flex-col">
+                          {isSignIn ? <AuthSignIn /> : <AuthSignUp />}
+                        </div>
+
+                        {/* Footer / Toggle */}
+                        <div className="mt-10 pt-8 border-t border-slate-100 w-full text-center">
+                            <div className="flex flex-col gap-3">
+                              <p className="text-slate-400 font-bold text-sm uppercase tracking-widest">
+                                  {isSignIn ? "New to the platform?" : "Already a member?"}
+                              </p>
+                              <button 
+                                  onClick={() => setIsSignIn(!isSignIn)}
+                                  className="text-indigo-600 font-black text-lg hover:text-indigo-700 transition-all flex items-center justify-center gap-2 group"
+                              >
+                                  {isSignIn ? 'Create an account' : 'Sign in to existing account'}
+                                  <div className="w-6 h-6 bg-indigo-50 rounded-full flex items-center justify-center group-hover:translate-x-1 transition-transform">
+                                    <span className="text-xs">→</span>
+                                  </div>
+                              </button>
+                            </div>
+                        </div>
                     </div>
-
-                    {isSignIn ? <AuthSignIn /> : <AuthSignUp />}
-
-                    <div style={{ 
-                        marginTop: '2rem', 
-                        textAlign: 'center', 
-                        paddingTop: '2rem',
-                        borderTop: '1px solid rgba(0,0,0,0.05)'
-                    }}>
-                        <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                            {isSignIn ? "New to the platform?" : "Already have an account?"}
-                        </p>
-                        <button 
-                            onClick={() => setIsSignIn(!isSignIn)}
-                            style={{
-                                background: 'none',
-                                border: 'none',
-                                color: '#6366f1',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                fontSize: '0.95rem',
-                                transition: 'color 0.2s ease'
-                            }}
-                            onMouseOver={(e) => e.currentTarget.style.color = '#4f46e5'}
-                            onMouseOut={(e) => e.currentTarget.style.color = '#6366f1'}
-                        >
-                            {isSignIn ? 'Create an account' : 'Sign in to existing account'}
-                        </button>
+                    
+                    {/* Security Badge */}
+                    <div className="flex items-center justify-center gap-2 mt-8 text-slate-400 font-bold text-xs uppercase tracking-widest">
+                      <ShieldCheck size={14} className="text-indigo-400" />
+                      Secure 256-bit encryption
                     </div>
                 </div>
             </div>

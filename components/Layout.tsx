@@ -4,6 +4,9 @@ import { ReactNode } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/lib/hooks/useUser';
 import supabase from '@/lib/supabaseClient';
+import Sidebar from './Sidebar';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 interface LayoutProps {
     children: ReactNode;
@@ -11,109 +14,64 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
     const { user } = useUser();
+    const pathname = usePathname() || '';
+    const isLanding = pathname === '/';
+    const isAuth = pathname.startsWith('/auth') || pathname.startsWith('/login');
 
     const handleSignOut = async () => {
         await supabase.auth.signOut();
         window.location.href = '/';
     };
 
-    return (
-        <div style={{ 
-            minHeight: '100vh', 
-            display: 'flex', 
-            flexDirection: 'column',
-            backgroundColor: '#f9fafb',
-            color: '#111827',
-            fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
-        }}>
-            <header style={{
-                background: 'rgba(255, 255, 255, 0.8)',
-                backdropFilter: 'blur(12px)',
-                borderBottom: '1px solid #e5e7eb',
-                position: 'sticky',
-                top: 0,
-                zIndex: 50,
-                padding: '1rem 2rem',
-            }}>
-                <nav style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    maxWidth: '1200px',
-                    margin: '0 auto'
-                }}>
-                    <Link href="/" style={{
-                        fontSize: '1.5rem',
-                        fontWeight: '800',
-                        textDecoration: 'none',
-                        background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                    }}>
-                        PlayTestHub
-                    </Link>
-                    <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
-                        {user ? (
-                            <>
-                                <Link href="/dashboard" style={{ 
-                                    color: '#4b5563', 
-                                    textDecoration: 'none',
-                                    fontWeight: '500',
-                                    fontSize: '0.95rem'
-                                }}>
+    if (isLanding) {
+        return (
+            <div className="min-h-screen bg-white dark:bg-slate-950">
+                <header className="fixed top-0 inset-x-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+                    <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                        <Link href="/" className="text-2xl font-extrabold bg-linear-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                            PlayTestHub
+                        </Link>
+                        <div className="flex items-center gap-4">
+                            {user ? (
+                                <Link href="/dashboard" className="btn-primary">
                                     Dashboard
                                 </Link>
-                                <button
-                                    onClick={handleSignOut}
-                                    style={{
-                                        background: '#f3f4f6',
-                                        color: '#374151',
-                                        border: 'none',
-                                        padding: '0.6rem 1.25rem',
-                                        borderRadius: '8px',
-                                        cursor: 'pointer',
-                                        fontWeight: '600',
-                                        fontSize: '0.95rem',
-                                        transition: 'all 0.2s'
-                                    }}
-                                    onMouseOver={(e) => e.currentTarget.style.background = '#e5e7eb'}
-                                    onMouseOut={(e) => e.currentTarget.style.background = '#f3f4f6'}
-                                >
-                                    Sign Out
-                                </button>
-                            </>
-                        ) : (
-                            <Link href="/auth" style={{ 
-                                color: '#6366f1', 
-                                textDecoration: 'none',
-                                fontWeight: '600',
-                                fontSize: '0.95rem'
-                            }}>
-                                Sign In
-                            </Link>
-                        )}
+                            ) : (
+                                <Link href="/auth" className="text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-white">
+                                    Sign In
+                                </Link>
+                            )}
+                        </div>
+                    </nav>
+                </header>
+                <main className="pt-16">
+                    {children}
+                </main>
+                <footer className="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-12 px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-7xl mx-auto text-center">
+                        <p className="text-slate-500 dark:text-slate-400 font-medium">&copy; 2026 PlayTestHub</p>
+                        <p className="text-slate-400 dark:text-slate-500 mt-2">Built for developers. Powered by Phi-3 Mini.</p>
                     </div>
-                </nav>
-            </header>
+                </footer>
+            </div>
+        );
+    }
 
-            <main style={{ flex: 1, padding: '2rem', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-                {children}
-            </main>
+    if (isAuth) {
+        return <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">{children}</div>;
+    }
 
-            <footer style={{
-                background: 'white',
-                padding: '3rem 2rem',
-                textAlign: 'center',
-                color: '#6b7280',
-                borderTop: '1px solid #e5e7eb',
-                fontSize: '0.95rem'
-            }}>
-                <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-                    <p style={{ fontWeight: '500', marginBottom: '0.5rem' }}>&copy; 2026 PlayTestHub</p>
-                    <p>Built for developers. Powered by Phi-3 Mini.</p>
+    return (
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex">
+            {user && <Sidebar />}
+            <main className={cn(
+                "flex-1 flex flex-col min-w-0 transition-all duration-300",
+                user ? "p-4 md:p-8" : "w-full"
+            )}>
+                <div className="max-w-7xl mx-auto w-full">
+                    {children}
                 </div>
-            </footer>
+            </main>
         </div>
     );
 }

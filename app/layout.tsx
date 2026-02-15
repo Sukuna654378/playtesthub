@@ -14,7 +14,26 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning>
+            <head>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            (function() {
+                                try {
+                                    var theme = localStorage.getItem('theme') || 'system';
+                                    var darkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                                    if (darkMode) {
+                                        document.documentElement.setAttribute('data-theme', 'dark');
+                                    } else {
+                                        document.documentElement.setAttribute('data-theme', 'light');
+                                    }
+                                } catch (e) {}
+                            })();
+                        `,
+                    }}
+                />
+            </head>
             <body className="antialiased">
                 {children}
                 <ChatBot />
