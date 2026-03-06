@@ -1,28 +1,22 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
 import { supabase } from '@/lib/supabaseClient';
+import { requireRole, AuthenticatedRequest } from '@/middleware/requireRole';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    // Standard Auth Header Extraction
-    const token = req.headers.authorization?.replace('Bearer ', '');
-    if (!token) {
-        return res.status(401).json({ error: 'Unauthorized: No token provided' });
-    }
-
-    // Verify User via Supabase Client (Standard JWT verification)
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-        return res.status(401).json({ error: 'Unauthorized: Invalid token' });
-    }
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
+    // Middleware already verified token and 'developer' role
+    const userId = req.user.id;
 
     if (req.method === 'GET') {
-        return handleGetProjects(user.id, req, res);
+        return handleGetProjects(userId, req, res);
     } else if (req.method === 'POST') {
-        return handleCreateProject(user.id, req, res);
+        return handleCreateProject(userId, req, res);
     } else {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 }
+
+export default requireRole('developer')(handler);
 
 // GET /api/projects - List projects OWNED by user
 async function handleGetProjects(userId: string, req: NextApiRequest, res: NextApiResponse) {

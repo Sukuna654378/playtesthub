@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
+import { useUser } from '@/lib/hooks/useUser';
 import { 
   PlusCircle, 
   Tag, 
@@ -17,6 +18,7 @@ interface BuildFormProps {
 }
 
 export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
+    const { session } = useUser();
     const [version, setVersion] = useState('');
     const [url, setUrl] = useState('');
     const [notes, setNotes] = useState('');
@@ -29,7 +31,6 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
         setError('');
 
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/builds', {
                 method: 'POST',
                 headers: { 

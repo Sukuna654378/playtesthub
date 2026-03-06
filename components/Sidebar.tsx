@@ -20,7 +20,7 @@ import {
   Microscope
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import supabase from '@/lib/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 import { useUser, UserRole } from '@/lib/hooks/useUser';
 
 interface SidebarProps {
@@ -35,8 +35,8 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['super_admin', 'admin', 'dev'] },
-  { name: 'Projects', href: '/project', icon: Layers, roles: ['super_admin', 'admin', 'dev', 'visitor'] },
+  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['super_admin', 'admin', 'developer'] },
+  { name: 'Projects', href: '/project', icon: Layers, roles: ['super_admin', 'admin', 'developer', 'visitor'] },
   { name: 'Playtest', href: '/playtest', icon: Microscope, roles: ['tester', 'super_admin'] },
   { name: 'Analytics', href: '/analytics', icon: BarChart3, roles: ['super_admin', 'admin'] },
   { name: 'Settings', href: '/settings', icon: Settings },

@@ -1,5 +1,6 @@
-'use client';
-
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 import Layout from '@/components/Layout';
 import { 
   Users, 
@@ -12,6 +13,53 @@ import {
 import { cn } from '@/lib/utils';
 
 export default function AdminPage() {
+    const router = useRouter();
+    const [loading, setLoading] = useState(true);
+    const [authorized, setAuthorized] = useState(false);
+    const [userCount, setUserCount] = useState<number | null>(null);
+
+    useEffect(() => {
+        const checkAuth = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            
+            if (!user) {
+                router.push('/login');
+                return;
+            }
+
+            const { data: userData } = await supabase
+                .from('users')
+                .select('role')
+                .eq('id', user.id)
+                .single();
+
+            if (userData?.role === 'admin') {
+                setAuthorized(true);
+                // Fetch stats if admin
+                const { count } = await supabase
+                    .from('users')
+                    .select('*', { count: 'exact', head: true });
+                setUserCount(count);
+            } else {
+                router.push('/dashboard');
+            }
+            setLoading(false);
+        };
+
+        checkAuth();
+    }, [router]);
+
+    if (loading) {
+        return (
+            <Layout>
+                <div className="min-h-[60vh] flex items-center justify-center">
+                    <div className="w-12 h-12 border-4 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />
+                </div>
+            </Layout>
+        );
+    }
+
+    if (!authorized) return null;
     return (
         <Layout>
             <div className="space-y-10 py-6">
@@ -33,7 +81,7 @@ export default function AdminPage() {
                       title="Users Tracking" 
                       icon={<Users size={24} />}
                       stats={[
-                        { label: "Total Registered", value: "--" },
+                        { label: "Total Registered", value: userCount?.toString() || "--" },
                         { label: "Active Today", value: "--", trend: "+--%" }
                       ]}
                       color="indigo"
@@ -43,7 +91,7 @@ export default function AdminPage() {
                       title="AI Infrastructure" 
                       icon={<Cpu size={24} />}
                       stats={[
-                        { label: "Phi-3 Requests", value: "--" },
+                        { label: "Mistral Requests", value: "--" },
                         { label: "Avg Latency", value: "-- ms" }
                       ]}
                       color="purple"

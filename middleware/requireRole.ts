@@ -1,8 +1,17 @@
 import { NextApiHandler, NextApiRequest, NextApiResponse } from 'next';
 import { supabaseAdmin } from '../server/supabaseAdmin';
 
+export interface AuthenticatedRequest extends NextApiRequest {
+  user: {
+    id: string;
+    email?: string;
+    role: string;
+  };
+}
+
 export function requireRole(requiredRole: 'developer' | 'admin') {
-  return (handler: NextApiHandler) => async (req: NextApiRequest, res: NextApiResponse) => {
+  return (handler: (req: AuthenticatedRequest, res: NextApiResponse) => Promise<any>) => 
+    async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       const token = req.headers.authorization?.replace(/^Bearer\s+/, '');
 
@@ -32,7 +41,15 @@ export function requireRole(requiredRole: 'developer' | 'admin') {
         return res.status(403).json({ error: 'Forbidden: Insufficient permissions' });
       }
 
-      return handler(req, res);
+      // Attach user to request
+      const authReq = req as AuthenticatedRequest;
+      authReq.user = {
+        id: user.id,
+        email: user.email,
+        role: userData.role
+      };
+
+      return handler(authReq, res);
     } catch (error) {
       console.error('Middleware error:', error);
       return res.status(500).json({ error: 'Internal Server Error' });

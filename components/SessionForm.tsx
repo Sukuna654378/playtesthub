@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabaseClient';
+import { useUser } from '@/lib/hooks/useUser';
 import { 
   Type, 
   Calendar, 
@@ -19,6 +20,7 @@ interface SessionFormProps {
 }
 
 export default function SessionForm({ projectId, onSuccess }: SessionFormProps) {
+    const { session } = useUser();
     const [title, setTitle] = useState('');
     const [startTime, setStartTime] = useState('');
     const [endTime, setEndTime] = useState('');
@@ -30,7 +32,6 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
     useEffect(() => {
         const fetchBuilds = async () => {
             try {
-                const { data: { session } } = await supabase.auth.getSession();
                 const response = await fetch(`/api/builds?project_id=${projectId}`, {
                     headers: {
                         'Authorization': `Bearer ${session?.access_token}`
@@ -57,7 +58,6 @@ export default function SessionForm({ projectId, onSuccess }: SessionFormProps) 
         setError('');
 
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/sessions/create', {
                 method: 'POST',
                 headers: { 

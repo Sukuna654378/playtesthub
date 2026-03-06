@@ -68,7 +68,7 @@ interface Summary {
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
-    const { user, loading: userLoading } = useUser();
+    const { user, session, loading: userLoading } = useUser();
     const router = useRouter();
     const [project, setProject] = useState<Project | null>(null);
     const [sessions, setSessions] = useState<Session[]>([]);
@@ -138,7 +138,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         if (!confirm('Are you sure you want to delete this session and its summaries?')) return;
         
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch(`/api/sessions/${sessionId}`, { 
                 method: 'DELETE',
                 headers: {
@@ -182,7 +181,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         if (!confirm('Are you sure you want to delete this WHOLE project and ALL its data? This cannot be undone.')) return;
         
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch(`/api/projects/${id}`, { 
                 method: 'DELETE',
                 headers: {
@@ -202,7 +200,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     const generateAIReport = async (sessionId: string) => {
         setGeneratingSummary(true);
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/summaries/generate', {
                 method: 'POST',
                 headers: { 

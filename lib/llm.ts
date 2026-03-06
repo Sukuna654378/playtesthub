@@ -48,7 +48,7 @@ export async function callLLMSummarize(
 ): Promise<LLMSummaryResponse> {
     const apiKey = process.env.LLM_API_KEY || 'ollama'; // Default for local Ollama
     const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
-    const model = process.env.LLM_MODEL || 'phi3:mini';
+    const model = process.env.LLM_MODEL || 'mistral-medium';
 
     // Fallback to mock summary if no API key configured and not a local Ollama setup
     if (!apiKey || (apiKey === 'your-llm-api-key' && !apiUrl.includes('localhost'))) {
@@ -60,8 +60,8 @@ export async function callLLMSummarize(
     const prompt = buildSummarizationPrompt(feedbackItems, sessionMeta);
 
     try {
-        // Call LLM API with retry logic
-        const response = await callLLMWithRetry(apiUrl, apiKey, prompt, model, 3);
+        // Call LLM API with retry logic and JSON mode enabled
+        const response = await callLLMWithRetry(apiUrl, apiKey, prompt, model, 3, true);
 
         // Parse and validate response
         const parsedResponse = parseAndValidateLLMResponse(response);
@@ -182,17 +182,33 @@ async function callLLMWithRetry(
     apiKey: string,
     prompt: string,
     model: string,
-    maxRetries: number = 3
+    maxRetries: number = 3,
+    jsonMode: boolean = false
 ): Promise<any> {
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt < maxRetries; attempt++) {
         try {
-            // Exponential backoff delay between retries
             if (attempt > 0) {
-                const delay = Math.pow(2, attempt) * 1000; // 2s, 4s, 8s
+                const delay = Math.pow(2, attempt) * 1000;
                 console.log(`Retrying LLM API call in ${delay}ms (attempt ${attempt + 1}/${maxRetries})`);
                 await new Promise(resolve => setTimeout(resolve, delay));
+            }
+
+            // Detect if prompt is already JSON (from Chat interface)
+            let messages = [];
+            try {
+                const parsed = JSON.parse(prompt);
+                if (Array.isArray(parsed)) {
+                    messages = parsed;
+                } else {
+                    messages = [{ role: 'user', content: prompt }];
+                }
+            } catch {
+                messages = [
+                    { role: 'system', content: 'You are an expert game development analyst.' },
+                    { role: 'user', content: prompt }
+                ];
             }
 
             const response = await fetch(apiUrl, {
@@ -200,25 +216,16 @@ async function callLLMWithRetry(
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${apiKey}`,
-                    // Add custom headers as needed for specific providers:
-                    // 'X-API-Key': apiKey, // For some providers
-                    // 'anthropic-version': '2023-06-01', // For Anthropic
                 },
                 body: JSON.stringify({
                     model: model,
-                    messages: [
-                        { role: 'system', content: 'You are an expert game development analyst.' },
-                        { role: 'user', content: prompt }
-                    ],
+                    messages: messages,
                     temperature: 0.7,
-                    // Note: Local models like Phi-3 Mini via Ollama/LM Studio 
-                    // use OpenAI-compatible chat completions format.
+                    ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
                 }),
-                // Add timeout to prevent hanging requests
-                signal: AbortSignal.timeout(60000), // 60 second timeout
+                signal: AbortSignal.timeout(60000),
             });
 
-            // Handle rate limiting
             if (response.status === 429) {
                 const retryAfter = response.headers.get('Retry-After');
                 const waitTime = retryAfter ? parseInt(retryAfter) * 1000 : Math.pow(2, attempt + 1) * 1000;
@@ -228,27 +235,47 @@ async function callLLMWithRetry(
             }
 
             if (!response.ok) {
+                const errorBody = await response.text().catch(() => 'No error body');
+                if (response.status === 401) {
+                    throw new Error(`LLM API error: 401 Unauthorized. Check your API key for "${apiUrl}".`);
+                }
                 if (response.status === 404) {
-                    throw new Error(`LLM API error: 404 Not Found. Please ensure your LLM server is running and the model "${model}" is loaded (run "ollama pull ${model}" if using Ollama).`);
+                    throw new Error(`LLM API error: 404 Not Found. Make sure the model "${model}" is available on the provider.`);
                 }
-                if (response.status === 500) {
-                    throw new Error(`LLM API error: 500 Internal Server Error. This often happens on 6GB/8GB GPUs (like the RTX 3050) when VRAM is shared with Windows/Apps. Suggestion: Pull a smaller model (like "phi3:mini" or "tinyllama") or close GPU-heavy apps.`);
-                }
-                throw new Error(`LLM API error: ${response.status} ${response.statusText}`);
+                throw new Error(`LLM API error: ${response.status} ${response.statusText} - ${errorBody}`);
             }
 
             const data = await response.json();
 
-            // Extract response based on provider format
-            // Adjust this based on your LLM provider's response structure:
-            return data.output || data.response || data.text || data.choices?.[0]?.message?.content || data;
+            // Extract content from various formats (OpenAI, Mistral, Anthropic, etc.)
+            const content = data.choices?.[0]?.message?.content || 
+                          data.choices?.[0]?.text || 
+                          data.message?.content || 
+                          data.response || 
+                          (typeof data === 'string' ? data : null);
+
+            if (content === null) {
+                console.error('Unexpected LLM response format:', data);
+                throw new Error('Could not extract message content from LLM response');
+            }
+
+            return content;
         } catch (error) {
             lastError = error as Error;
             console.error(`LLM API call attempt ${attempt + 1} failed:`, error);
 
-            // Don't retry on certain errors
-            if (error instanceof TypeError && error.message.includes('fetch')) {
-                throw new Error('Network error calling LLM API');
+            if (error instanceof TypeError && (error.message.includes('fetch') || error.message.includes('network'))) {
+                // If it's a network error and it's pointing to localhost, it's likely Ollama not running
+                if (apiUrl.includes('localhost') || apiUrl.includes('127.0.0.1')) {
+                    throw new Error(`Local LLM server (Ollama) is not reachable at ${apiUrl}. Please start Ollama or switch to a Cloud API.`);
+                }
+                // For cloud APIs, retry on network errors
+                continue;
+            }
+            
+            // If it's a timeout or specific abort, retry
+            if ((error as any).name === 'AbortError' || (error as any).name === 'TimeoutError') {
+                continue;
             }
         }
     }
@@ -266,16 +293,23 @@ function parseAndValidateLLMResponse(response: any): LLMSummaryResponse {
 
         // If response is a string, try to extract and parse as JSON
         if (typeof response === 'string') {
-            // Find the first '{' and the last '}'
-            const firstBrace = response.indexOf('{');
-            const lastBrace = response.lastIndexOf('}');
+            let cleaned = response.trim();
+            
+            // Remove markdown code block wrappers if present
+            if (cleaned.startsWith('```')) {
+                cleaned = cleaned.replace(/^```json\s*/, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
+            }
+
+            // Find the first '{' and the last '}' to handle potential conversational noise
+            const firstBrace = cleaned.indexOf('{');
+            const lastBrace = cleaned.lastIndexOf('}');
 
             if (firstBrace === -1 || lastBrace === -1) {
-                console.error('No JSON braces found in LLM response:', response);
+                console.error('No JSON braces found in LLM response:', cleaned);
                 throw new Error('No JSON found in response');
             }
 
-            const cleaned = response.substring(firstBrace, lastBrace + 1).trim();
+            cleaned = cleaned.substring(firstBrace, lastBrace + 1).trim();
             parsed = JSON.parse(cleaned);
         }
 

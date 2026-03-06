@@ -1,20 +1,15 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
-import { supabase } from '@/lib/supabaseClient';
+import { requireRole, AuthenticatedRequest } from '@/middleware/requireRole';
 import { randomBytes } from 'crypto';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
-    const token = req.headers.authorization?.replace('Bearer ', '');
-    if (!token) return res.status(401).json({ error: 'Unauthorized' });
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) return res.status(401).json({ error: 'Unauthorized' });
-
     const { project_id, title, start_time, end_time, build_id } = req.body;
+    const user = req.user;
 
     if (!project_id || !title) {
         return res.status(400).json({ error: 'project_id and title are required' });
@@ -54,3 +49,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(500).json({ error: 'Internal server error' });
     }
 }
+
+export default requireRole('developer')(handler);

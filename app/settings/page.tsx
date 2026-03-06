@@ -173,7 +173,7 @@ export default function SettingsPage() {
                                   </p>
                                   <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-2xl text-xs font-black uppercase tracking-widest border border-indigo-100 dark:border-indigo-800/50 mt-2">
                                     <Shield size={14} />
-                                    Role: {user?.role} Access
+                                    Role: {user?.role === 'developer' ? 'Lead Developer' : user?.role} Access
                                   </div>
                                 </div>
                               </div>

@@ -58,7 +58,7 @@ export default function SessionInsights({ sessionId }: SessionInsightsProps) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">AI Engineering Analysis</h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Powered by Phi-3 Mini</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm font-black uppercase tracking-widest">Mistral Powered</p>
         </div>
         <button
           onClick={generateInsights}
@@ -105,7 +105,7 @@ export default function SessionInsights({ sessionId }: SessionInsightsProps) {
           </div>
 
           {/* Executive Summary */}
-          <div className="p-6 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl border border-indigo-100 dark:border-indigo-800/50">
+          <div className="p-6 bg-linear-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl border border-indigo-100 dark:border-indigo-800/50">
             <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-4">Executive Briefing</h3>
             <div className="space-y-4">
               <div>

@@ -7,9 +7,12 @@ import {
   LogIn, 
   AlertCircle, 
   RefreshCcw,
-  CheckCircle2
+  CheckCircle2,
+  Github,
+  Chrome
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { type Provider } from '@supabase/supabase-js';
 
 export default function AuthSignIn() {
   const router = useRouter();
@@ -18,6 +21,24 @@ export default function AuthSignIn() {
   const [error, setError] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [ssoLoading, setSsoLoading] = useState<Provider | null>(null);
+
+  const handleSSOSignIn = async (provider: Provider) => {
+    setSsoLoading(provider);
+    setError(null);
+    try {
+      const { error: ssoError } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/auth/confirm`,
+        },
+      });
+      if (ssoError) throw ssoError;
+    } catch (err: any) {
+      setError(err.message || `Failed to sign in with ${provider}`);
+      setSsoLoading(null);
+    }
+  };
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,8 +146,8 @@ export default function AuthSignIn() {
 
         <button 
           type="submit" 
-          disabled={loading} 
-          className="w-full btn-primary py-4 rounded-2xl flex items-center justify-center gap-2 text-lg font-bold shadow-xl shadow-indigo-100 hover:-translate-y-0.5 active:translate-y-0"
+          disabled={loading || !!ssoLoading} 
+          className="w-full btn-primary py-4 rounded-2xl flex items-center justify-center gap-2 text-lg font-bold shadow-xl shadow-indigo-100 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? (
             <>
@@ -140,6 +161,45 @@ export default function AuthSignIn() {
             </>
           )}
         </button>
+
+        <div className="relative my-8">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-slate-200"></span>
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-white px-4 text-slate-500 font-bold tracking-widest">Or continue with</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <button
+            type="button"
+            onClick={() => handleSSOSignIn('github')}
+            disabled={loading || !!ssoLoading}
+            className="flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 transition-all disabled:opacity-50"
+          >
+            {ssoLoading === 'github' ? (
+              <div className="w-5 h-5 border-2 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />
+            ) : (
+              <Github size={20} />
+            )}
+            GitHub
+          </button>
+          
+          <button
+            type="button"
+            onClick={() => handleSSOSignIn('google')}
+            disabled={loading || !!ssoLoading}
+            className="flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 transition-all disabled:opacity-50"
+          >
+            {ssoLoading === 'google' ? (
+              <div className="w-5 h-5 border-2 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />
+            ) : (
+              <Chrome size={20} />
+            )}
+            Google
+          </button>
+        </div>
       </form>
     </div>
   );

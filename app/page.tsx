@@ -97,7 +97,7 @@ export default function LandingPage() {
                             {
                                 icon: Brain,
                                 title: 'AI-Powered Insights',
-                                desc: 'Automated feedback summaries and bug identification powered by Phi-3 Mini models.',
+                                desc: 'Automated feedback summaries and bug identification powered by Mistral AI models.',
                                 color: 'bg-pink-600'
                             }
                         ].map((feature, i) => (
@@ -153,8 +153,8 @@ export default function LandingPage() {
                                     <p className="text-sm font-bold opacity-80 uppercase tracking-wider">Sessions</p>
                                 </div>
                                 <div className="bg-slate-50 p-8 rounded-2xl">
-                                    <p className="text-4xl font-black text-violet-600 mb-1">Phi-3</p>
-                                    <p className="text-sm font-bold text-slate-500 uppercase tracking-wider">AI Engine</p>
+                                    <p className="text-4xl font-black text-violet-600 mb-1">AI</p>
+                                    <p className="text-sm font-bold text-slate-500 uppercase tracking-wider">Mistral Engine</p>
                                 </div>
                             </div>
                         </div>

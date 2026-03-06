@@ -1,14 +1,16 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import { NextApiResponse } from 'next';
+import { requireRole, AuthenticatedRequest } from '@/middleware/requireRole';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
 import { randomBytes } from 'crypto';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
     const { id } = req.query;
     const { tester_email } = req.body;
+    const user = req.user;
 
     if (!id || typeof id !== 'string') {
         return res.status(400).json({ error: 'Invalid session ID' });
@@ -19,15 +21,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     try {
-        // Verify session exists
+        // Verify session belongs to project owned by user
         const { data: session, error: sessionError } = await supabaseAdmin
             .from('sessions')
-            .select('id, token')
+            .select('id, token, project_id')
             .eq('id', id)
             .single();
 
         if (sessionError || !session) {
             return res.status(404).json({ error: 'Session not found' });
+        }
+
+        const { data: project } = await supabaseAdmin
+            .from('projects')
+            .select('id')
+            .eq('id', session.project_id)
+            .eq('owner_id', user.id)
+            .single();
+
+        if (!project) {
+            return res.status(403).json({ error: 'Forbidden' });
         }
 
         // Generate unique invitation token
@@ -68,3 +81,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(500).json({ error: 'Internal server error' });
     }
 }
+
+export default requireRole('developer')(handler);

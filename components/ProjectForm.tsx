@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
+import { useUser } from '@/lib/hooks/useUser';
 import { 
   FileText, 
   PlusCircle, 
@@ -18,6 +19,7 @@ interface ProjectFormProps {
 }
 
 export default function ProjectForm({ onSuccess, ownerId }: ProjectFormProps) {
+    const { session } = useUser();
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [isPublic, setIsPublic] = useState(false);
@@ -30,7 +32,6 @@ export default function ProjectForm({ onSuccess, ownerId }: ProjectFormProps) {
         setError('');
 
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/projects', {
                 method: 'POST',
                 headers: { 

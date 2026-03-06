@@ -1,22 +1,30 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
+import { requireRole, AuthenticatedRequest } from '@/middleware/requireRole';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+interface FeedbackItem {
+    rating: number;
+    playtime_seconds: number;
+    crash_count: number;
+}
+
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     if (req.method !== 'GET') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
     const { id } = req.query;
+    const user = req.user;
 
     if (!id || typeof id !== 'string') {
         return res.status(400).json({ error: 'Invalid session ID' });
     }
 
     try {
-        // Verify session exists
+        // Verify session exists and belongs to project owned by user
         const { data: session, error: sessionError } = await supabaseAdmin
             .from('sessions')
-            .select('id')
+            .select('id, project_id')
             .eq('id', id)
             .single();
 
@@ -24,10 +32,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             return res.status(404).json({ error: 'Session not found' });
         }
 
-        // Fetch feedback for the session
+        const { data: project } = await supabaseAdmin
+            .from('projects')
+            .select('id')
+            .eq('id', session.project_id)
+            .eq('owner_id', user.id)
+            .single();
+
+        if (!project) {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
+        // Fetch feedback for the session (Using updated schema names)
         const { data: feedback, error: feedbackError } = await supabaseAdmin
             .from('feedback')
-            .select('overall_rating, play_duration_seconds, crash_count')
+            .select('rating, playtime_seconds, crash_count')
             .eq('session_id', id);
 
         if (feedbackError) {
@@ -47,13 +66,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             });
         }
 
-        const totalRating = feedback.reduce((sum, f) => sum + (f.overall_rating || 0), 0);
-        const totalPlaytime = feedback.reduce((sum, f) => sum + (f.play_duration_seconds || 0), 0);
-        const sessionsWithCrash = feedback.filter(f => (f.crash_count || 0) > 0).length;
+        const totalRating = (feedback as FeedbackItem[]).reduce((sum: number, f: FeedbackItem) => sum + (f.rating || 0), 0);
+        const totalPlaytime = (feedback as FeedbackItem[]).reduce((sum: number, f: FeedbackItem) => sum + (f.playtime_seconds || 0), 0);
+        const sessionsWithCrash = (feedback as FeedbackItem[]).filter((f: FeedbackItem) => (f.crash_count || 0) > 0).length;
 
         const ratingDistribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-        feedback.forEach(f => {
-            const r = f.overall_rating;
+        (feedback as FeedbackItem[]).forEach((f: FeedbackItem) => {
+            const r = f.rating;
             if (r >= 1 && r <= 5) {
                 ratingDistribution[r]++;
             }
@@ -74,3 +93,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(500).json({ error: 'Internal server error' });
     }
 }
+
+export default requireRole('developer')(handler);

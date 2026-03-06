@@ -1,23 +1,57 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
+import { requireRole, AuthenticatedRequest } from '@/middleware/requireRole';
 import { callLLMSummarize } from '@/lib/llm';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+interface FeedbackRow {
+    rating: number;
+    comment: string;
+    playtime_seconds: number;
+    crash_count: number;
+}
+
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
     const { id } = req.query;
+    const user = req.user;
 
     if (!id || typeof id !== 'string') {
         return res.status(400).json({ error: 'Invalid session ID' });
     }
 
     try {
+        // 0. Verify session belongs to a project owned by the user
+        const { data: sessionData, error: sessionFetchError } = await supabaseAdmin
+            .from('sessions')
+            .select('id, title, start_time, project_id')
+            .eq('id', id)
+            .single();
+
+        if (sessionFetchError || !sessionData) {
+            return res.status(404).json({ error: 'Session not found' });
+        }
+
+        const { data: projectData } = await supabaseAdmin
+            .from('projects')
+            .select('id')
+            .eq('id', sessionData.project_id)
+            .eq('owner_id', user.id)
+            .single();
+
+        if (!projectData) {
+            return res.status(403).json({ error: 'Forbidden: You do not own the project for this session' });
+        }
         // 1. Fetch statistics from internal endpoint
         const protocol = req.headers['x-forwarded-proto'] || 'http';
         const host = req.headers.host;
-        const statsRes = await fetch(`${protocol}://${host}/api/sessions/${id}/stats`);
+        const statsRes = await fetch(`${protocol}://${host}/api/sessions/${id}/stats`, {
+            headers: {
+                'Authorization': req.headers.authorization || ''
+            }
+        });
         
         if (!statsRes.ok) {
             return res.status(statsRes.status).json({ error: 'Failed to fetch session statistics' });
@@ -37,25 +71,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             return res.status(400).json({ error: 'No feedback available to generate insights' });
         }
 
-        const feedbackItems = feedback.map(f => ({
+        const feedbackItems = (feedback as FeedbackRow[]).map(f => ({
             rating: f.rating || 0,
             comment: f.comment || '',
             playtime: f.playtime_seconds,
             crash_count: f.crash_count
         }));
 
-        // 3. Fetch Session Meta
-        const { data: session, error: sessionError } = await supabaseAdmin
-            .from('sessions')
-            .select('title, start_time')
-            .eq('id', id)
-            .single();
-
-        if (sessionError) throw sessionError;
-
         const sessionMeta = {
-            title: session.title,
-            start_time: session.start_time
+            title: sessionData.title,
+            start_time: sessionData.start_time
         };
 
         // 4. Call LLM Summarize with Stats and Comments via Prompt
@@ -92,3 +117,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(500).json({ error: 'Internal server error' });
     }
 }
+
+export default requireRole('developer')(handler);

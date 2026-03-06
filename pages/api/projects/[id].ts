@@ -1,35 +1,28 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { supabaseAdmin } from '@/server/supabaseAdmin';
-import { supabase } from '@/lib/supabaseClient';
+import { requireRole, AuthenticatedRequest } from '@/middleware/requireRole';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     const { id } = req.query;
 
     if (!id || typeof id !== 'string') {
         return res.status(400).json({ error: 'Invalid project ID' });
     }
 
-    // Auth check
-    const token = req.headers.authorization?.replace('Bearer ', '');
-    if (!token) {
-        return res.status(401).json({ error: 'Unauthorized: No token provided' });
-    }
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-        return res.status(401).json({ error: 'Unauthorized: Invalid token' });
-    }
+    const userId = req.user.id;
 
     if (req.method === 'GET') {
-        return handleGetProject(id, user.id, req, res);
+        return handleGetProject(id, userId, req, res);
     } else if (req.method === 'PUT') {
-        return handleUpdateProject(id, user.id, req, res);
+        return handleUpdateProject(id, userId, req, res);
     } else if (req.method === 'DELETE') {
-        return handleDeleteProject(id, user.id, req, res);
+        return handleDeleteProject(id, userId, req, res);
     } else {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 }
+
+export default requireRole('developer')(handler);
 
 // GET /api/projects/[id] - Get project if owned by user
 async function handleGetProject(id: string, userId: string, req: NextApiRequest, res: NextApiResponse) {

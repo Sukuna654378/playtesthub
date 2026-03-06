@@ -3,7 +3,7 @@
 import { ReactNode } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/lib/hooks/useUser';
-import supabase from '@/lib/supabaseClient';
+import { supabase } from '@/lib/supabaseClient';
 import Sidebar from './Sidebar';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -50,7 +50,7 @@ export default function Layout({ children }: LayoutProps) {
                 <footer className="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-12 px-4 sm:px-6 lg:px-8">
                     <div className="max-w-7xl mx-auto text-center">
                         <p className="text-slate-500 dark:text-slate-400 font-medium">&copy; 2026 PlayTestHub</p>
-                        <p className="text-slate-400 dark:text-slate-500 mt-2">Built for developers. Powered by Phi-3 Mini.</p>
+                        <p className="text-slate-400 dark:text-slate-500 mt-2 font-black uppercase tracking-tighter text-[10px]">Built for developers. Powered by Mistral AI.</p>
                     </div>
                 </footer>
             </div>

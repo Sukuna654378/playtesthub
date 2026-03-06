@@ -31,7 +31,7 @@ interface Project {
 }
 
 export default function ProjectsPage() {
-    const { user, loading: userLoading } = useUser();
+    const { user, session, loading: userLoading } = useUser();
     const router = useRouter();
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
@@ -52,7 +52,6 @@ export default function ProjectsPage() {
 
     const fetchProjects = async () => {
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/projects', {
                 headers: {
                     'Authorization': `Bearer ${session?.access_token}`
@@ -76,7 +75,6 @@ export default function ProjectsPage() {
         if (!confirm('Are you sure you want to delete this project?')) return;
         
         try {
-            const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch(`/api/projects/${projectId}`, { 
                 method: 'DELETE',
                 headers: {
