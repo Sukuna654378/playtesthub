@@ -78,9 +78,9 @@ export async function callLLMSummarize(
 export async function callLLMChat(
     messages: { role: 'user' | 'assistant' | 'system'; content: string }[]
 ): Promise<string> {
-    const apiKey = process.env.LLM_API_KEY || 'ollama';
-    const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
-    const model = process.env.LLM_MODEL || 'phi3:mini';
+    const apiKey = process.env.LLM_API_KEY || 'DM9NRiB8hMH9kdVboNlSKUNJeEpvu2vP';
+    const apiUrl = process.env.LLM_API_URL || 'https://api.mistral.ai/v1/chat/completions';
+    const model = process.env.LLM_MODEL || 'mistral-medium';
 
     const systemMessage = { 
         role: 'system' as const, 
