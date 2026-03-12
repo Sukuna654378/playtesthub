@@ -21,15 +21,15 @@ interface LLMSummaryResponse {
         biggest_issue: string;
         stability: string;
     };
-    top_bugs: Array<{ 
-        bug: string; 
-        severity: 'high' | 'medium' | 'low'; 
-        repro_steps: string; 
-        suggested_fix: string 
+    top_bugs: Array<{
+        bug: string;
+        severity: 'high' | 'medium' | 'low';
+        repro_steps: string;
+        suggested_fix: string
     }>;
-    action_items: Array<{ 
-        priority: 'high' | 'medium' | 'low'; 
-        task: string 
+    action_items: Array<{
+        priority: 'high' | 'medium' | 'low';
+        task: string
     }>;
     stats: {
         crash_rate: string;
@@ -46,8 +46,8 @@ export async function callLLMSummarize(
     feedbackItems: FeedbackItem[],
     sessionMeta: SessionMeta
 ): Promise<LLMSummaryResponse> {
-    const apiKey = process.env.LLM_API_KEY || 'ollama'; // Default for local Ollama
-    const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
+    const apiKey = process.env.LLM_API_KEY || 'DM9NRiB8hMH9kdVboNlSKUNJeEpvu2vP'; // Default for local Ollama
+    const apiUrl = process.env.LLM_API_URL || 'https://api.mistral.ai/v1/chat/completions';
     const model = process.env.LLM_MODEL || 'mistral-medium';
 
     // Fallback to mock summary if no API key configured and not a local Ollama setup
@@ -82,17 +82,17 @@ export async function callLLMChat(
     const apiUrl = process.env.LLM_API_URL || 'https://api.mistral.ai/v1/chat/completions';
     const model = process.env.LLM_MODEL || 'mistral-medium';
 
-    const systemMessage = { 
-        role: 'system' as const, 
+    const systemMessage = {
+        role: 'system' as const,
         content: `You are the PlayTestHub Assistant. You help users navigate the platform, understand how to manage playtests, and interpret feedback. 
         PlayTestHub is a SaaS for game developers to organize playtests, distribute builds, and get AI-summarized feedback.
-        Be helpful, concise, and professional. Use a "tester-friendly" and "dev-supportive" tone.` 
+        Be helpful, concise, and professional. Use a "tester-friendly" and "dev-supportive" tone.`
     };
 
     try {
         const fullMessages = [systemMessage, ...messages];
         const response = await callLLMWithRetry(apiUrl, apiKey, JSON.stringify(fullMessages), model, 2);
-        
+
         // Extract content depending on return type
         if (typeof response === 'string') return response;
         return response.choices?.[0]?.message?.content || response.message?.content || "I'm sorry, I couldn't process that.";
@@ -248,11 +248,11 @@ async function callLLMWithRetry(
             const data = await response.json();
 
             // Extract content from various formats (OpenAI, Mistral, Anthropic, etc.)
-            const content = data.choices?.[0]?.message?.content || 
-                          data.choices?.[0]?.text || 
-                          data.message?.content || 
-                          data.response || 
-                          (typeof data === 'string' ? data : null);
+            const content = data.choices?.[0]?.message?.content ||
+                data.choices?.[0]?.text ||
+                data.message?.content ||
+                data.response ||
+                (typeof data === 'string' ? data : null);
 
             if (content === null) {
                 console.error('Unexpected LLM response format:', data);
@@ -272,7 +272,7 @@ async function callLLMWithRetry(
                 // For cloud APIs, retry on network errors
                 continue;
             }
-            
+
             // If it's a timeout or specific abort, retry
             if ((error as any).name === 'AbortError' || (error as any).name === 'TimeoutError') {
                 continue;
@@ -294,7 +294,7 @@ function parseAndValidateLLMResponse(response: any): LLMSummaryResponse {
         // If response is a string, try to extract and parse as JSON
         if (typeof response === 'string') {
             let cleaned = response.trim();
-            
+
             // Remove markdown code block wrappers if present
             if (cleaned.startsWith('```')) {
                 cleaned = cleaned.replace(/^```json\s*/, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
