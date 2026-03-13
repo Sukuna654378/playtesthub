@@ -46,8 +46,8 @@ export async function callLLMSummarize(
     feedbackItems: FeedbackItem[],
     sessionMeta: SessionMeta
 ): Promise<LLMSummaryResponse> {
-    const apiKey = process.env.LLM_API_KEY || 'ollama'; // Default for local Ollama
-    const apiUrl = process.env.LLM_API_URL || 'http://localhost:11434/v1/chat/completions';
+    const apiKey = process.env.LLM_API_KEY || 'DM9NRiB8hMH9kdVboNlSKUNJeEpvu2vP'; // Default for local Ollama
+    const apiUrl = process.env.LLM_API_URL || 'https://api.mistral.ai/v1/chat/completions';
     const model = process.env.LLM_MODEL || 'mistral-medium';
 
     // Fallback to mock summary if no API key configured and not a local Ollama setup
