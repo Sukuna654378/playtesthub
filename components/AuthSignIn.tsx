@@ -86,14 +86,14 @@ export default function AuthSignIn() {
     <div className="w-full">
       <form onSubmit={handleSignIn} className="space-y-5">
         {error && (
-          <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-700 text-sm animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-center gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 rounded-2xl text-red-700 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
             <AlertCircle size={18} className="shrink-0" />
             <p className="font-medium">{error}</p>
           </div>
         )}
         
         {needsVerification && (
-          <div className="p-5 bg-amber-50 border border-amber-100 rounded-2xl text-amber-800 space-y-3 animate-in fade-in slide-in-from-top-2">
+          <div className="p-5 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/50 rounded-2xl text-amber-800 dark:text-amber-500 space-y-3 animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center gap-2 font-bold">
               <AlertCircle size={18} />
               Verification Required
@@ -114,8 +114,8 @@ export default function AuthSignIn() {
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
-              <Mail size={16} className="text-slate-400" />
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2 ml-1">
+              <Mail size={16} className="text-slate-400 dark:text-slate-500" />
               Email Address
             </label>
             <input
@@ -124,13 +124,13 @@ export default function AuthSignIn() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
-              <Lock size={16} className="text-slate-400" />
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2 ml-1">
+              <Lock size={16} className="text-slate-400 dark:text-slate-500" />
               Password
             </label>
             <input
@@ -139,7 +139,7 @@ export default function AuthSignIn() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
             />
           </div>
         </div>
@@ -164,10 +164,10 @@ export default function AuthSignIn() {
 
         <div className="relative my-8">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-slate-200"></span>
+            <span className="w-full border-t border-slate-200 dark:border-slate-800"></span>
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-4 text-slate-500 font-bold tracking-widest">Or continue with</span>
+            <span className="bg-white dark:bg-[#0f172a] px-4 text-slate-500 dark:text-slate-400 font-bold tracking-widest">Or continue with</span>
           </div>
         </div>
 
@@ -176,7 +176,7 @@ export default function AuthSignIn() {
             type="button"
             onClick={() => handleSSOSignIn('github')}
             disabled={loading || !!ssoLoading}
-            className="flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 transition-all disabled:opacity-50"
+            className="flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all disabled:opacity-50"
           >
             {ssoLoading === 'github' ? (
               <div className="w-5 h-5 border-2 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />
@@ -190,7 +190,7 @@ export default function AuthSignIn() {
             type="button"
             onClick={() => handleSSOSignIn('google')}
             disabled={loading || !!ssoLoading}
-            className="flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 transition-all disabled:opacity-50"
+            className="flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all disabled:opacity-50"
           >
             {ssoLoading === 'google' ? (
               <div className="w-5 h-5 border-2 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin" />

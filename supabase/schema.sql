@@ -5,8 +5,17 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     email TEXT UNIQUE NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('developer', 'tester', 'admin')),
+    role TEXT NOT NULL CHECK (role IN ('developer', 'tester', 'admin', 'visitor')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- Role requests table
+CREATE TABLE role_requests (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    requested_role TEXT NOT NULL CHECK (requested_role IN ('developer', 'tester')),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 -- Projects table
 CREATE TABLE projects (

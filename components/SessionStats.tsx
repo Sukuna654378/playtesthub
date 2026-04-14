@@ -43,7 +43,7 @@ export default function SessionStats({ sessionId }: SessionStatsProps) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
         {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-32 bg-gray-200 rounded-lg dark:bg-gray-700"></div>
+          <div key={i} className="h-32 bg-slate-200 rounded-lg dark:bg-slate-800"></div>
         ))}
       </div>
     );
@@ -51,7 +51,7 @@ export default function SessionStats({ sessionId }: SessionStatsProps) {
 
   if (error) {
     return (
-      <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+      <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400 rounded-lg">
         Error: {error}
       </div>
     );
@@ -69,42 +69,42 @@ export default function SessionStats({ sessionId }: SessionStatsProps) {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Testers Count */}
-        <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Testers</p>
-          <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.testers_count}</p>
+        <div className="p-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Testers</p>
+          <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{stats.testers_count}</p>
         </div>
 
         {/* Average Rating */}
-        <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Avg. Rating</p>
+        <div className="p-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Avg. Rating</p>
           <div className="flex items-baseline mt-1">
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
+            <p className="text-3xl font-bold text-slate-900 dark:text-white">
               {stats.average_rating.toFixed(1)}
             </p>
-            <span className="text-gray-400 ml-1">/ 5</span>
+            <span className="text-slate-400 dark:text-slate-500 ml-1">/ 5</span>
           </div>
         </div>
 
         {/* Average Playtime */}
-        <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Avg. Playtime</p>
-          <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
+        <div className="p-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Avg. Playtime</p>
+          <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
             {formatPlaytime(stats.average_playtime_seconds)}
           </p>
         </div>
 
         {/* Crash Rate */}
-        <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Crash Rate</p>
-          <p className={`text-3xl font-bold mt-1 ${stats.crash_rate > 5 ? 'text-red-500' : 'text-green-500'}`}>
+        <div className="p-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Crash Rate</p>
+          <p className={`text-3xl font-bold mt-1 ${stats.crash_rate > 5 ? 'text-red-500 dark:text-red-400' : 'text-emerald-500 dark:text-emerald-400'}`}>
             {(stats.crash_rate * 100).toFixed(1)}%
           </p>
         </div>
       </div>
 
       {/* Rating Distribution */}
-      <div className="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Rating Distribution</h3>
+      <div className="p-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+        <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-4">Rating Distribution</h3>
         <div className="space-y-3">
           {Object.entries(stats.rating_distribution)
             .sort((a, b) => Number(b[0]) - Number(a[0]))
@@ -112,14 +112,14 @@ export default function SessionStats({ sessionId }: SessionStatsProps) {
               const percentage = (count / stats.testers_count) * 100;
               return (
                 <div key={rating} className="flex items-center gap-4">
-                  <span className="text-sm w-4">{rating}</span>
-                  <div className="flex-1 h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                  <span className="text-sm w-4 text-slate-700 dark:text-slate-300">{rating}</span>
+                  <div className="flex-1 h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-blue-500 rounded-full"
+                      className="h-full bg-indigo-500 rounded-full"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
-                  <span className="text-sm text-gray-500 w-8">{count}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400 w-8">{count}</span>
                 </div>
               );
             })}

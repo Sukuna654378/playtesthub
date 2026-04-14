@@ -57,8 +57,8 @@ export default function SessionInsights({ sessionId }: SessionInsightsProps) {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">AI Engineering Analysis</h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm font-black uppercase tracking-widest">Mistral Powered</p>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">AI Engineering Analysis</h2>
+          <p className="text-slate-500 dark:text-slate-400 text-sm font-black uppercase tracking-widest">Mistral Powered</p>
         </div>
         <button
           onClick={generateInsights}
@@ -92,13 +92,13 @@ export default function SessionInsights({ sessionId }: SessionInsightsProps) {
               { label: 'Engagement', value: `${insights.stats.engagement_score}/100`, icon: '🎮' },
               { label: 'Frustration', value: insights.stats.frustration_level, icon: '😤' }
             ].map((s, i) => (
-              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-xl">
+              <div key={i} className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-xl">
                   {s.icon}
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">{s.label}</p>
-                  <p className="text-lg font-bold text-gray-900 dark:text-white capitalize">{s.value}</p>
+                  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{s.label}</p>
+                  <p className="text-lg font-bold text-slate-900 dark:text-white capitalize">{s.value}</p>
                 </div>
               </div>
             ))}
@@ -109,16 +109,16 @@ export default function SessionInsights({ sessionId }: SessionInsightsProps) {
             <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-4">Executive Briefing</h3>
             <div className="space-y-4">
               <div>
-                <p className="text-xs font-semibold text-gray-500 mb-1">HEALTH</p>
-                <p className="text-gray-900 dark:text-gray-100 leading-relaxed font-medium">{insights.summary.health}</p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">HEALTH</p>
+                <p className="text-slate-900 dark:text-slate-200 leading-relaxed font-medium">{insights.summary.health}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-500 mb-1">CRITICAL BLOCKER</p>
-                <p className="text-gray-900 dark:text-gray-100 leading-relaxed font-medium">{insights.summary.biggest_issue}</p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">CRITICAL BLOCKER</p>
+                <p className="text-slate-900 dark:text-slate-200 leading-relaxed font-medium">{insights.summary.biggest_issue}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-500 mb-1">STABILITY REPORT</p>
-                <p className="text-gray-900 dark:text-gray-100 leading-relaxed font-medium">{insights.summary.stability}</p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">STABILITY REPORT</p>
+                <p className="text-slate-900 dark:text-slate-200 leading-relaxed font-medium">{insights.summary.stability}</p>
               </div>
             </div>
           </div>
@@ -126,30 +126,30 @@ export default function SessionInsights({ sessionId }: SessionInsightsProps) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Technical Bugs */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                 <span>🐛</span> Technical Debt & Bugs
               </h3>
               <div className="space-y-4">
                 {insights.top_bugs.map((bug, i) => (
-                  <div key={i} className="p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:border-red-200 transition-colors group">
+                  <div key={i} className="p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm hover:border-red-200 dark:hover:border-red-900/50 transition-colors group">
                     <div className="flex justify-between items-start mb-3">
-                      <h4 className="font-bold text-gray-900 dark:text-white group-hover:text-red-600 transition-colors">
+                      <h4 className="font-bold text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
                         {bug.bug}
                       </h4>
                       <span className={`px-2 py-1 rounded-md text-[10px] font-black uppercase ${
-                        bug.severity === 'high' ? 'bg-red-100 text-red-700' : 'bg-orange-100 text-orange-700'
+                        bug.severity === 'high' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 'bg-orange-100 dark:bg-amber-900/30 text-orange-700 dark:text-amber-400'
                       }`}>
                         {bug.severity}
                       </span>
                     </div>
                     <div className="space-y-3 text-sm">
-                      <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">Reproduction</p>
-                        <p className="text-gray-600 dark:text-gray-300 italic">{bug.repro_steps}</p>
+                      <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg">
+                        <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Reproduction</p>
+                        <p className="text-slate-600 dark:text-slate-300 italic">{bug.repro_steps}</p>
                       </div>
-                      <div className="p-3 bg-green-50 dark:bg-green-900/10 rounded-lg border border-green-100 dark:border-green-900/30">
-                        <p className="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase mb-1">Suggested Fix</p>
-                        <p className="text-gray-700 dark:text-gray-200 font-medium">{bug.suggested_fix}</p>
+                      <div className="p-3 bg-emerald-50 dark:bg-emerald-900/10 rounded-lg border border-emerald-100 dark:border-emerald-900/30">
+                        <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase mb-1">Suggested Fix</p>
+                        <p className="text-slate-700 dark:text-slate-200 font-medium">{bug.suggested_fix}</p>
                       </div>
                     </div>
                   </div>
@@ -159,20 +159,20 @@ export default function SessionInsights({ sessionId }: SessionInsightsProps) {
 
             {/* Implementation Sprint */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                 <span>🚀</span> Next Sprint (Action Items)
               </h3>
               <div className="space-y-3">
                 {insights.action_items.map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+                  <div key={i} className="flex items-center gap-4 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center font-black text-xs ${
                       item.priority === 'high' ? 'bg-red-600 text-white' : 'bg-indigo-600 text-white'
                     }`}>
                       {item.priority === 'high' ? 'A' : 'B'}
                     </div>
                     <div>
-                      <p className="text-gray-900 dark:text-gray-100 font-semibold">{item.task}</p>
-                      <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">{item.priority} Priority</p>
+                      <p className="text-slate-900 dark:text-slate-100 font-semibold">{item.task}</p>
+                      <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-widest font-bold">{item.priority} Priority</p>
                     </div>
                   </div>
                 ))}

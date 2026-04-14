@@ -47,8 +47,8 @@ export default function AuthSignUp() {
 
   if (success) {
     return (
-      <div className="p-8 bg-emerald-50 border border-emerald-100 rounded-3xl text-emerald-800 text-center space-y-4 animate-in fade-in zoom-in-95">
-        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto shadow-sm text-emerald-500">
+      <div className="p-8 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/50 rounded-3xl text-emerald-800 dark:text-emerald-400 text-center space-y-4 animate-in fade-in zoom-in-95">
+        <div className="w-16 h-16 bg-white dark:bg-slate-900 rounded-2xl flex items-center justify-center mx-auto shadow-sm dark:shadow-none text-emerald-500 dark:text-emerald-400">
           <Send size={32} />
         </div>
         <div className="space-y-2">
@@ -66,7 +66,7 @@ export default function AuthSignUp() {
     <div className="w-full">
       <form onSubmit={handleSignUp} className="space-y-5">
         {error && (
-          <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-700 text-sm animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-center gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 rounded-2xl text-red-700 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
             <AlertCircle size={18} className="shrink-0" />
             <p className="font-medium">{error}</p>
           </div>
@@ -74,8 +74,8 @@ export default function AuthSignUp() {
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
-              <Mail size={16} className="text-slate-400" />
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2 ml-1">
+              <Mail size={16} className="text-slate-400 dark:text-slate-500" />
               Email Address
             </label>
             <input
@@ -84,13 +84,13 @@ export default function AuthSignUp() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2 ml-1">
-              <Lock size={16} className="text-slate-400" />
+            <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2 ml-1">
+              <Lock size={16} className="text-slate-400 dark:text-slate-500" />
               Choose Password
             </label>
             <input
@@ -99,7 +99,7 @@ export default function AuthSignUp() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
             />
           </div>
         </div>

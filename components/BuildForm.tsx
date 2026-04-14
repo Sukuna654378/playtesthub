@@ -110,7 +110,7 @@ export default function BuildForm({ projectId, onSuccess }: BuildFormProps) {
             </div>
 
             {error && (
-                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-xl text-red-600 text-xs font-bold animate-in fade-in slide-in-from-top-2">
+                <div className="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 rounded-xl text-red-600 dark:text-red-400 text-xs font-bold animate-in fade-in slide-in-from-top-2">
                     <AlertCircle size={14} className="shrink-0" />
                     <p>{error}</p>
                 </div>

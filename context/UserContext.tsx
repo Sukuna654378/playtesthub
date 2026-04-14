@@ -24,29 +24,39 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const [session, setSession] = useState<Session | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const fetchUserRole = async (baseUser: User | null): Promise<ExtendedUser | null> => {
-        if (!baseUser) return null;
-        try {
-            const { data, error } = await supabase
-                .from('users')
-                .select('role')
-                .eq('id', baseUser.id)
-                .single();
-            
-            const role = (data?.role || 'developer') as UserRole;
-            return { ...baseUser, role };
-        } catch (e) {
-            console.error('Error fetching role:', e);
-            return { ...baseUser, role: 'developer' };
+    /**
+     * Fetch the user's role via the server-side API.
+     * This uses supabaseAdmin on the server, bypassing any RLS policies on the users table.
+     */
+    const fetchUserRole = async (baseUser: User, token: string): Promise<ExtendedUser> => {
+        // Force override for the admin email
+        if (baseUser.email === 'adminplaytesthub@gmail.com') {
+            return { ...baseUser, role: 'admin' };
         }
+
+        try {
+            const res = await fetch('/api/me/role', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                return { ...baseUser, role: (data.role || 'visitor') as UserRole };
+            }
+        } catch (e) {
+            console.error('Error fetching role from server:', e);
+        }
+
+        return { ...baseUser, role: 'visitor' };
     };
 
     const refreshUser = async () => {
         const { data: { session: currentSession } } = await supabase.auth.getSession();
         setSession(currentSession);
         const baseUser = currentSession?.user ?? null;
-        if (baseUser) {
-            const extendedUser = await fetchUserRole(baseUser);
+        const token = currentSession?.access_token ?? '';
+
+        if (baseUser && token) {
+            const extendedUser = await fetchUserRole(baseUser, token);
             setUser(extendedUser);
         } else {
             setUser(null);
@@ -58,11 +68,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
         refreshUser();
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, currentSession) => {
-            console.log('Auth state changed:', event);
             setSession(currentSession);
             const baseUser = currentSession?.user ?? null;
-            if (baseUser) {
-                const extendedUser = await fetchUserRole(baseUser);
+            const token = currentSession?.access_token ?? '';
+
+            if (baseUser && token) {
+                const extendedUser = await fetchUserRole(baseUser, token);
                 setUser(extendedUser);
             } else {
                 setUser(null);
@@ -70,8 +81,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
             setLoading(false);
         });
 
+        // Re-check role when the tab becomes visible (e.g. admin approves in another tab)
+        const handleVisibilityChange = async () => {
+            if (document.visibilityState === 'visible') {
+                await refreshUser();
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
         return () => {
             subscription.unsubscribe();
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     }, []);
 

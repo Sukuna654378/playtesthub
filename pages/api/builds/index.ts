@@ -14,9 +14,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!project_id || typeof project_id !== 'string') return res.status(400).json({ error: 'project_id is required' });
 
         try {
-            // Verify project ownership
-            const { data: project } = await supabaseAdmin.from('projects').select('id').eq('id', project_id).eq('owner_id', user.id).single();
-            if (!project) return res.status(403).json({ error: 'Forbidden' });
+            // Verify project access: Owner OR Public
+            const { data: project } = await supabaseAdmin
+                .from('projects')
+                .select('id, public, owner_id')
+                .eq('id', project_id)
+                .single();
+
+            if (!project) return res.status(404).json({ error: 'Project not found' });
+            
+            const isOwner = project.owner_id === user.id;
+            const isPublic = project.public === true;
+
+            if (!isOwner && !isPublic) {
+                return res.status(403).json({ error: 'Forbidden' });
+            }
 
             const { data, error } = await supabaseAdmin
                 .from('builds')

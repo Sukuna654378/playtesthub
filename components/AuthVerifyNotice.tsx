@@ -27,55 +27,24 @@ export default function AuthVerifyNotice({ email }: { email: string }) {
     }
   };
 
-  const buttonStyle: React.CSSProperties = {
-    background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-    color: 'white',
-    border: 'none',
-    padding: '8px 16px',
-    borderRadius: '10px',
-    fontSize: '0.9rem',
-    fontWeight: '600',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.2s ease',
-    boxShadow: '0 4px 10px rgba(245, 158, 11, 0.2)',
-  };
-
   return (
-    <div style={{ 
-      background: 'rgba(245, 158, 11, 0.05)', 
-      border: '1px solid rgba(245, 158, 11, 0.2)', 
-      padding: '24px', 
-      borderRadius: '16px',
-      textAlign: 'center',
-      backdropFilter: 'blur(8px)'
-    }}>
-      <div style={{ fontSize: '2rem', marginBottom: '16px' }}>🔑</div>
-      <p style={{ color: '#92400e', fontWeight: '500', marginBottom: '16px' }}>
+    <div className="p-6 text-center bg-amber-50/50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-900/40 rounded-2xl backdrop-blur-sm animate-in fade-in zoom-in-95">
+      <div className="text-3xl mb-4">🔑</div>
+      <p className="text-amber-800 dark:text-amber-500 font-medium mb-4">
         Please verify your email address <br/>
-        <strong style={{ color: '#451a03' }}>{email}</strong>
+        <strong className="text-amber-950 dark:text-amber-400">{email}</strong>
       </p>
       
       <button 
         onClick={handleResend} 
         disabled={loading}
-        style={buttonStyle}
-        onMouseOver={(e) => {
-          if (!loading) e.currentTarget.style.transform = 'translateY(-1px)';
-        }}
-        onMouseOut={(e) => {
-          if (!loading) e.currentTarget.style.transform = 'translateY(0)';
-        }}
+        className="px-4 py-2 bg-linear-to-br from-amber-500 to-amber-600 text-white font-semibold rounded-xl text-sm shadow-md shadow-amber-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? 'Sending...' : 'Resend Verification Link'}
       </button>
 
       {msg && (
-        <p style={{ 
-          marginTop: '16px', 
-          fontSize: '0.85rem', 
-          color: msg.includes('resent') ? '#15803d' : '#b91c1c',
-          fontWeight: '500'
-        }}>
+        <p className={`mt-4 text-sm font-medium ${msg.includes('resent') ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
           {msg}
         </p>
       )}

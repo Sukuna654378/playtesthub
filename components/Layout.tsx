@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useUser } from '@/lib/hooks/useUser';
 import { supabase } from '@/lib/supabaseClient';
 import Sidebar from './Sidebar';
-import { usePathname } from 'next/navigation';
+import ThemeToggle from './ThemeToggle';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 interface LayoutProps {
@@ -14,9 +16,39 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
     const { user } = useUser();
+    const router = useRouter();
     const pathname = usePathname() || '';
     const isLanding = pathname === '/';
     const isAuth = pathname.startsWith('/auth') || pathname.startsWith('/login');
+
+    useEffect(() => {
+        if (!user) return;
+        
+        // Strict role guards
+        if (pathname.startsWith('/dashboard') || pathname.startsWith('/analytics')) {
+            if (user.role === 'visitor') router.push('/visitor');
+            else if (user.role === 'tester') router.push('/tester');
+        }
+        
+        if (pathname.startsWith('/project')) {
+            if (user.role === 'visitor') router.push('/visitor');
+            // Allow testers to access individual project pages, but maybe not the projects index
+            if (user.role === 'tester' && pathname === '/project') router.push('/tester');
+        }
+        
+        if (pathname.startsWith('/tester')) {
+            if (user.role === 'visitor') router.push('/visitor');
+            else if (user.role !== 'tester' && user.role !== 'super_admin' && user.role !== 'admin') router.push('/dashboard');
+        }
+
+        if (pathname.startsWith('/visitor')) {
+            if (user.role !== 'visitor') router.push('/dashboard'); // Prevent approved users from re-applying
+        }
+
+        if (pathname.startsWith('/admin')) {
+            if (user.role !== 'admin' && user.role !== 'super_admin') router.push('/dashboard');
+        }
+    }, [pathname, user, router]);
 
     const handleSignOut = async () => {
         await supabase.auth.signOut();
@@ -32,15 +64,12 @@ export default function Layout({ children }: LayoutProps) {
                             PlayTestHub
                         </Link>
                         <div className="flex items-center gap-4">
+                            <ThemeToggle />
                             {user ? (
                                 <Link href="/dashboard" className="btn-primary">
                                     Dashboard
                                 </Link>
-                            ) : (
-                                <Link href="/auth" className="text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-white">
-                                    Sign In
-                                </Link>
-                            )}
+                            ) : null}
                         </div>
                     </nav>
                 </header>

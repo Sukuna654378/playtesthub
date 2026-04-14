@@ -22,7 +22,7 @@ async function handler(req: AuthenticatedRequest, res: NextApiResponse) {
     }
 }
 
-export default requireRole('developer')(handler);
+export default requireRole(['developer', 'tester'])(handler);
 
 // GET /api/projects/[id] - Get project if owned by user
 async function handleGetProject(id: string, userId: string, req: NextApiRequest, res: NextApiResponse) {
@@ -31,15 +31,18 @@ async function handleGetProject(id: string, userId: string, req: NextApiRequest,
             .from('projects')
             .select('*')
             .eq('id', id)
-            .eq('owner_id', userId)
             .single();
 
-        if (projectError) {
-            if (projectError.code === 'PGRST116') {
-                return res.status(404).json({ error: 'Project not found or unauthorized' });
-            }
-            console.error('Error fetching project:', projectError);
-            return res.status(500).json({ error: projectError.message });
+        if (projectError || !project) {
+            return res.status(404).json({ error: 'Project not found' });
+        }
+
+        // Check if access is allowed: Owner OR Public
+        const isOwner = project.owner_id === userId;
+        const isPublic = project.public === true;
+
+        if (!isOwner && !isPublic) {
+            return res.status(403).json({ error: 'Unauthorized access to this project' });
         }
 
         // Fetch sessions for this project
@@ -57,7 +60,7 @@ async function handleGetProject(id: string, userId: string, req: NextApiRequest,
         const sessionIds = sessions?.map(s => s.id) || [];
         let summaries: any[] = [];
         
-        if (sessionIds.length > 0) {
+        if (sessionIds.length > 0 && isOwner) {
             const { data, error: summariesError } = await supabaseAdmin
                 .from('summaries')
                 .select('*')

@@ -71,8 +71,8 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
             <div className="space-y-6">
                 {/* Email Section */}
                 <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                        <Mail size={16} className="text-slate-400" />
+                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <Mail size={16} className="text-slate-400 dark:text-slate-500" />
                         Your Email Address
                     </label>
                     <input
@@ -81,18 +81,18 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                         onChange={(e) => setTesterEmail(e.target.value)}
                         required
                         placeholder="e.g. playtester@awesome.com"
-                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+                        className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
                     />
                 </div>
 
                 {/* Rating Section */}
                 <div className="space-y-4">
-                    <label className="text-sm font-bold text-slate-700 flex items-center justify-between">
+                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                         <span className="flex items-center gap-2">
-                          <Star size={16} className="text-slate-400" />
+                          <Star size={16} className="text-slate-400 dark:text-slate-500" />
                           Overall Experience
                         </span>
-                        <span className="text-indigo-600 px-2 py-0.5 bg-indigo-50 rounded-lg">{rating} out of 5</span>
+                        <span className="text-indigo-600 dark:text-indigo-400 px-2 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg">{rating} out of 5</span>
                     </label>
                     <div className="flex gap-2">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -103,8 +103,8 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                           className={cn(
                             "flex-1 py-3 rounded-xl border-2 transition-all flex items-center justify-center",
                             rating >= star 
-                              ? "bg-indigo-50 border-indigo-200 text-indigo-600" 
-                              : "bg-white border-slate-100 text-slate-300 hover:border-slate-200"
+                              ? "bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800/50 text-indigo-600 dark:text-indigo-400" 
+                              : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-300 dark:text-slate-600 hover:border-slate-200 dark:hover:border-slate-600"
                           )}
                         >
                           <Star size={24} fill={rating >= star ? "currentColor" : "none"} />
@@ -115,8 +115,8 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
 
                 {/* Comments Section */}
                 <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                        <MessageSquare size={16} className="text-slate-400" />
+                    <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <MessageSquare size={16} className="text-slate-400 dark:text-slate-500" />
                         Detailed Feedback
                     </label>
                     <textarea
@@ -124,15 +124,15 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                         onChange={(e) => setComment(e.target.value)}
                         placeholder="What did you think about the gameplay, graphics, and controls? Did you find any bugs?"
                         rows={5}
-                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none resize-none"
+                        className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none resize-none dark:text-white"
                     />
                 </div>
 
                 {/* Stats Section */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <Clock size={16} className="text-slate-400" />
+                        <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                            <Clock size={16} className="text-slate-400 dark:text-slate-500" />
                             Total Playtime (min)
                         </label>
                         <input
@@ -141,13 +141,13 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                             value={Math.round(playtimeSeconds / 60)}
                             onChange={(e) => setPlaytimeSeconds(parseInt(e.target.value) * 60)}
                             placeholder="0"
-                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+                            className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <Zap size={16} className="text-slate-400" />
+                        <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                            <Zap size={16} className="text-slate-400 dark:text-slate-500" />
                             Crashes Encountered
                         </label>
                         <input
@@ -156,21 +156,21 @@ export default function FeedbackForm({ sessionToken, onSuccess }: FeedbackFormPr
                             value={crashCount}
                             onChange={(e) => setCrashCount(parseInt(e.target.value))}
                             placeholder="0"
-                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none"
+                            className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none dark:text-white"
                         />
                     </div>
                 </div>
             </div>
 
             {error && (
-                <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-red-700 text-sm animate-in fade-in slide-in-from-top-2">
+                <div className="flex items-center gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 rounded-2xl text-red-700 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
                     <AlertCircle size={18} className="shrink-0" />
                     <p className="font-medium">{error}</p>
                 </div>
             )}
 
             {success && (
-                <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-emerald-700 text-sm animate-in fade-in slide-in-from-top-2">
+                <div className="flex items-center gap-3 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/50 rounded-2xl text-emerald-700 dark:text-emerald-400 text-sm animate-in fade-in slide-in-from-top-2">
                     <CheckCircle2 size={18} className="shrink-0" />
                     <p className="font-medium">Thank you! Your feedback helps us build a better game.</p>
                 </div>

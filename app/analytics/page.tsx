@@ -21,7 +21,7 @@ export default function AnalyticsPage() {
     const router = useRouter();
 
     useEffect(() => {
-        if (!loading && user && !['super_admin', 'admin'].includes(user.role)) {
+        if (!loading && user && !['super_admin', 'admin', 'developer'].includes(user.role)) {
             router.push('/dashboard');
         }
     }, [user, loading, router]);

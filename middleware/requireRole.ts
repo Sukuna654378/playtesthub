@@ -9,7 +9,7 @@ export interface AuthenticatedRequest extends NextApiRequest {
   };
 }
 
-export function requireRole(requiredRole: 'developer' | 'admin') {
+export function requireRole(requiredRole: string | string[]) {
   return (handler: (req: AuthenticatedRequest, res: NextApiResponse) => Promise<any>) => 
     async (req: NextApiRequest, res: NextApiResponse) => {
     try {
@@ -37,7 +37,8 @@ export function requireRole(requiredRole: 'developer' | 'admin') {
         return res.status(403).json({ error: 'User role not found' });
       }
 
-      if (userData.role !== requiredRole) {
+      const roles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+      if (!roles.includes(userData.role)) {
         return res.status(403).json({ error: 'Forbidden: Insufficient permissions' });
       }
 
